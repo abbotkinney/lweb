@@ -1,40 +1,62 @@
-# Connecting the three LWeb roles to AI apps
+# Connecting AI tools to LWeb roles
 
-AGENTS.md provides portable project guidance; .github/agents/ contains three GitHub Copilot custom-agent profiles. Other AI apps may not load .agent.md automatically. Create a separate project/workspace per role, connect or clone abbotkinney/lweb, and paste the matching brief below into that app's project instructions.
+The repository is the shared source of truth. AI apps do not automatically share conversations, files, memory, or permissions. Transfer work through a pinned commit, GitHub issue/PR, or task packet.
 
-## Recommended sequence
-1. Agent 1 — Compatibility Authority: first; read-only audit of Python reference, vectors, tests, and state transitions.
-2. Agent 2 — LWeb Architect: after Agent 1 publishes the compatibility matrix; design and implement LWeb only.
-3. Agent 3 — Adversarial Verifier: independently review Agent 1's audit and Agent 2's spec/PR. Never review its own implementation.
+See:
+- AI_LABOR_POLICY.md for mandatory independent-review rules.
+- AGENT_REGISTRY.md for the current roster and fallback order.
+- GOVERNANCE.md for protocol authority and owner approval.
+- AGENT_TASKS.md for the protocol-specific initial work orders.
 
-Use separate projects/conversations and give all roles the same repository branch/commit and source docs. Communicate through GitHub issues and PRs, not private-chat summaries. Role prompts are guidance, not access-control boundaries.
+## Current app assignments
 
-## Agent 1 brief
-You are the LWeb Compatibility Authority. Audit RP-13 v1 and RP-13E using pinned snapshots. The RP-13 Python reference, vectors, and documented receiver state transitions are the behavioral baseline. Produce an opcode/profile/state-transition matrix with exact source paths, functions, vector names, edge cases, and test commands/results. Preserve zero/blank/sentinel/default/callback/dispatch/lease semantics unless a demonstrated, reviewed proposal changes them. Do not edit reference code or vectors. Report uncertainty.
+### ChatGPT — coordinator and primary builder
+Create a ChatGPT Project for LWeb. Add the repository's governance and architecture documents as project sources, or connect GitHub if that integration is available. Use the coordinator role from AGENT_REGISTRY.md. When ChatGPT implements a change, assign Grok or Gemini as the independent reviewer; ChatGPT cannot review its own implementation.
 
-## Agent 2 brief
-You are the LWeb Architect and Implementation Lead. Build RID/CID/local handles, discovery, resolution, manifests, relationships, freshness/provenance, caching, and adapters while preserving RP-13 v1 and RP-13E as separate lower-layer contracts. Reuse URI/RDF/CoAP/CoRE/MQTT/DNS-SD/mDNS/CID/IPNS where appropriate. Do not alter vendored references, opcodes, fields, or vectors. Draft spec and acceptance tests before implementation. Every PR states compatibility impact and exact test evidence. Compatibility changes require CHANGELOG with previous/new hashes, Agent 1, Agent 3, and owner review.
+### Grok — first-choice independent reviewer
+Use a dedicated Grok conversation/workspace for LWeb reviews. Supply the exact PR URL, head commit SHA, baseline hash, relevant files, and the independent-review packet from AGENT_REGISTRY.md. Ask Grok to inspect the actual diff and source evidence, not just the implementation summary. If Grok implements, it must not review that same change.
 
-## Agent 3 brief
-You are the independent LWeb Adversarial Verifier. Do not implement the change you review. Reconstruct current/proposed behavior from source and vectors. Attack edge cases, stale handles/generations, malformed inputs, zero/sentinel values, unknown opcodes, lease boundaries, atomic rollback, 0x22 base opaque arguments versus profile-selected layouts, and cross-runtime parity. Verify previous-baseline hash and positive/negative vectors generated/verified against the reference implementation. Return severity, reproduction commands, exact files/lines, and affected vector names. Do not merge.
+### Gemini — Grok backup and second reviewer
+Use a dedicated Gemini Gem or workspace if available, or a clearly labeled conversation with the reviewer packet. When Grok is unavailable, give Gemini the same pinned PR and baseline. If Gemini implements, assign Grok or another independent agent to review it.
 
-## GitHub Copilot
-1. Ensure role files exist under .github/agents/ on the target branch.
-2. Open an issue describing one bounded work order.
-3. In the assignee picker, choose Copilot coding agent if enabled.
-4. In the Copilot agent/model selector, choose the matching custom profile.
-5. Keep work on a feature branch; review diff and checks. The role profile is not branch protection.
+### Manus — credit-limited specialist
+Use Manus only for bounded tasks that benefit from browser or multi-step agent execution. Each run should have one objective, exact files/URLs, allowed and prohibited actions, expected report/patch, and a stop condition. Require a saved handoff report before credits are exhausted. Do not use Manus as the only reviewer of its own changes.
 
-Official docs:
-- https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/use-copilot-agents/use-custom-agents
-- https://docs.github.com/en/copilot/reference/custom-agents-configuration
+## Portable review prompt
 
-## Other AI apps
-- ChatGPT: create a Project named LWeb — Compatibility Authority, LWeb — Architect, or LWeb — Adversarial Verifier. Add repo files as project sources (or connect GitHub if available) and paste the matching brief into Project instructions. Keep separate Projects or chats.
-- Claude: create one Project per role, add repository context, and paste the brief into Project Instructions. With Claude Code, clone the repo and use separate worktrees/branches.
-- Gemini: create one Gem per role (or dedicated workspace if offered), add repository context, and paste the brief into its instructions. With Gemini CLI, use a clean checkout and same role file/task brief.
-- Perplexity: create a Project (the former Spaces feature) for each role, add the matching role brief to Project instructions, and add repository files or connect GitHub if that connector is available in your account. Projects are the persistent workspace; a role prompt alone does not grant write access.
-- Other tools: use Project, Custom Instructions, Gem, Agent, or Workspace instructions. If app cannot connect to GitHub, provide a pinned ZIP/export or exact files and commit SHA. Do not assume it can read private content without authorization.
+Paste this into the independent reviewer's app:
 
-## Limitation
-Profiles do not create AI accounts, install integrations, grant repo access, or enforce merges. Separate identities, app connections, repository permissions, branch protection, required checks, and human approval must be configured independently.
+```text
+You are the independent reviewer for this LWeb change. You did not implement it.
+
+Review PR: [URL]
+Exact head commit: [SHA]
+Base commit: [SHA]
+Frozen baseline hash(es): [HASHES]
+Task ID: [ID]
+
+Inspect the actual diff and relevant repository source. Treat the pinned RP-13 Python reference, vectors, and documented state transitions as the RP-13 v1 behavioral authority. Do not infer behavior from summaries. Preserve RP-13 v1 and RP-13E as separate contracts. In particular, preserve 0x11 TABLE_PTR semantics, base 0x22's eight opaque argument bytes, profile-selected Anycast behavior, and 64x atomicity.
+
+Check:
+- unintended scope and vendored-reference changes;
+- behavior changes against source and vectors;
+- edge cases, malformed input, zero/sentinel behavior, leases, stale generations, and atomic rollback;
+- positive/negative tests and cross-runtime parity where relevant;
+- previous/new frozen-baseline hashes and required CHANGELOG entry for compatibility-affecting changes;
+- whether reported tests actually ran.
+
+Return: findings by severity, exact file/line, evidence, reproduction/test command, compatibility impact, missing tests, and a final status of CHANGES REQUESTED or VERIFIED. If you did not run a test, say NOT RUN. Do not approve or merge. Do not treat your own review as owner approval.
+```
+
+## GitHub handoff
+
+1. Open the task issue or PR from the canonical LWeb repository.
+2. Record one implementer and a different reviewer in the task packet.
+3. Give both agents the same base commit and baseline hashes.
+4. Implementer submits a branch/PR and records the exact head SHA.
+5. Reviewer inspects that exact SHA and posts a review report.
+6. Owner resolves findings and approves the merge.
+
+## Limitations
+
+Project instructions and prompts do not grant repository access, create separate agent identities, enforce branch protection, or change provider usage limits. Confirm the app's actual GitHub connection and current plan limits in its UI. Never share account credentials or attempt to evade provider limits.
