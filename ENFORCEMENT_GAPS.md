@@ -12,8 +12,8 @@ Default branch: main
 |---|---|---|
 | Exact-head independent review workflow | IMPLEMENTED IN BRANCH; CI VALIDATION PENDING | `.github/workflows/independent-review-gate.yml` checks the live review API for a latest APPROVED review from a non-author human account, attached to the exact current head, with required metadata. It is not a merge block until its status check is required in repository settings. |
 | Protect `main` with a ruleset or branch protection | NOT CONFIGURED / NOT VERIFIED | Owner must inspect repository Settings → Rules → Rulesets (or Branches). Require pull requests and prevent direct pushes. |
-| Require the independent-review status check | NOT CONFIGURED / NOT VERIFIED | After the workflow runs, select its exact emitted check name in branch protection/rulesets. Confirm the check is stable and required. |
-| Require the RP-13 conformance status check | NOT CONFIGURED / NOT VERIFIED | Require the exact check emitted by `.github/workflows/rp13-conformance.yml`; confirm the check name from a completed run before selecting it. |
+| Require the independent-review status check | NOT CONFIGURED / NOT VERIFIED | Require the exact job check name: `Independent non-author approval (exact head)`. The observed run is `48395254895`; it failed as intended because no qualifying review exists. |
+| Require the RP-13 conformance status check | NOT CONFIGURED / NOT VERIFIED | Require the exact job check name: `Frozen RP-13 Python baseline`. The observed run `48395254956` succeeded. |
 | Require independent PR review | NOT CONFIGURED / NOT VERIFIED | Require at least one approval from an eligible non-author human. GitHub cannot verify which AI model produced text. |
 | Dismiss stale approvals after new commits | NOT CONFIGURED / NOT VERIFIED | Enable stale-review dismissal or require approval of the most recent reviewable push. The workflow also checks exact current head SHA. |
 | Require conversation resolution | NOT CONFIGURED / NOT VERIFIED | Enable before merge. |
@@ -26,7 +26,7 @@ Default branch: main
 
 ## PR #1 review state
 
-- Current known prior head: `1f1c4d41b86777edd799404af762bd53b98792d3`.
+- Historical head before this governance-enforcement follow-up: `1f1c4d41b86777edd799404af762bd53b98792d3`. Always read the live head SHA from PR #1; each follow-up commit changes the review target.
 - The governance enforcement follow-up adds commits after that head; therefore every audit and review tied to the prior SHA is historical and does not cover the new head.
 - No eligible non-author human GitHub reviewer has yet been identified in the project record.
 - The Grok connector is authenticated as the PR author account `abbotkinney`; its attempted formal review was rejected with "Resource not accessible by integration". Even if the permission issue were fixed, a review submitted from the PR author's account would not satisfy the non-author rule.
