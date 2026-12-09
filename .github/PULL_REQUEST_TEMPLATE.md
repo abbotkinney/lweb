@@ -10,7 +10,7 @@
 
 ## Implementation ownership
 - Task ID:
-- Implementer:
+- Implementer GitHub account:
 - Implementer provider/tool:
 - Base branch and exact base commit:
 - Head commit:
@@ -18,9 +18,11 @@
 - Prohibited changes:
 
 ## Independent review (required for EVERY PR, including governance-only PRs)
-- Independent reviewer (must differ from implementer):
-- Reviewer provider/tool (self-reported):
-- Exact reviewed head SHA:
+- AI reviewer/provider (self-reported; must differ from implementer):
+- Formal GitHub reviewer account (must differ from PR author):
+- Formal GitHub review URL/ID:
+- GitHub review state: APPROVED / CHANGES_REQUESTED / COMMENTED / NOT SUBMITTED
+- Exact reviewed head SHA (must equal current PR head for approval):
 - Review date:
 - Review prompt or prompt-file path / digest:
 - Review artifact URL or repository path:
@@ -31,7 +33,7 @@
 - Review status: PROPOSED / IMPLEMENTED / REVIEW PENDING / CHANGES REQUESTED / VERIFIED / OWNER ACCEPTED
 - Provider/session identity limitation disclosed: YES / NO
 
-A review report is evidence, not proof of model identity. A review of an earlier SHA does not cover later commits. If the head changes, review the new head.
+A formal merge approval must be an actual GitHub review object from a non-author human account. An issue comment, pasted report, bot review, or review by the PR author is not a substitute. A review report is evidence, not proof of AI model identity. A review of an earlier SHA does not cover later commits. If the head changes, review the new head.
 
 ## Compatibility evidence (required for every compatibility-affecting change)
 - Previous frozen baseline hash:
@@ -65,8 +67,11 @@ CHANGELOG requirement: Every compatibility-affecting change needs a CHANGELOG.md
 ## Review and authority
 - [ ] No vendored snapshot silently modified
 - [ ] No golden vector weakened/removed to make tests pass
-- [ ] Independent reviewer is not the implementer
+- [ ] AI reviewer is not the implementer
+- [ ] Formal GitHub reviewer is not the PR author
+- [ ] Actual GitHub review object exists
 - [ ] Exact reviewed SHA matches the PR head being considered
+- [ ] Required independent-review workflow passes
 - [ ] No unresolved BLOCKER remains
 - [ ] Required compatibility review obtained when applicable
 - [ ] Owner approval obtained where required
