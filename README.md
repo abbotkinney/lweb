@@ -15,16 +15,21 @@ The RP-13 Python reference implementation, its shared vectors, and documented re
 
 Every compatibility-affecting change also requires a CHANGELOG.md entry recording the frozen-baseline hash of the previous change and the new baseline hash. See compatibility/BASELINE.json and CHANGELOG.md.
 
+## AI coordination and review
+- **AI_LABOR_POLICY.md** — task ownership, mandatory independent review, escalation, and Manus credit discipline.
+- **AGENT_REGISTRY.md** — current AI roster, assignments, and fallback reviewers.
+- **AGENT_SETUP.md** — portable role instructions for ChatGPT, Grok, Gemini, Manus, and other tools.
+- Every implementation must be independently reviewed by a different agent before it is marked VERIFIED. No self-review. Owner approves merges.
+
 ## Start here
 - AGENTS.md — instructions for automated agents.
-- AGENT_SETUP.md — assigning the three roles across Copilot, ChatGPT, Claude, Gemini, and other AI apps.
-- .github/agents/ — reusable Copilot custom-agent profiles.
 - GOVERNANCE.md — roles, process, and approval gates.
 - ARCHITECTURE.md — LWeb/RP-13/RP-13E boundaries.
 - COMPATIBILITY.md — behavioral baseline and change control.
 - compatibility/BASELINE.json — frozen baseline identity and provenance.
 - CHANGELOG.md — chronological compatibility history.
 - CONFORMANCE.md — tests, vectors, and evidence requirements.
+- AGENT_TASKS.md — protocol-specific initial work orders.
 - references/ — vendored RP-13/RP-13E source, implementation, tests, and vectors.
 
 ## Status
