@@ -23,12 +23,18 @@ Resolution order:
 - **Transport adapters:** LAN, USB, radio announcements, and gateway access wrap the resolver. They cannot redefine identity or bypass validation.
 - **Runtime/apps:** applications consume validated resources. Fetched content is data, not executable code.
 
+## Transport independence
+
+LWeb is transport-independent by design. It owns resource identity, discovery, cache policy, and multi-path route selection; adapters own network-specific delivery. See [Transport Independence and Multi-Path Architecture](TRANSPORT_INDEPENDENCE.md) for the governing ethos, adapter contract, security boundaries, hybrid LoRa/Wi-Fi model, discovery operations, test strategy, and open design questions.
+
+A resource keeps the same identity when its locator or delivery path changes. RP-13 and RP-13E remain separate protocol/security authorities. No new RP-13 opcode or frame change is implied by LWeb transport support.
+
 ## Runtime roadmap
 
 | Phase | Deliverable | Gate |
 |---|---|---|
 | A | Python local resolver, manifest validation, content store | Unit tests and golden identity vectors |
-| B | LAN peer adapter | Bounded discovery, peer trust, CID verification |
+| B | Transport interface + simulated/UDP adapters | Explicit packet lifecycle, limits, errors, and unchanged RP-13 bytes |\n| C | LAN peer discovery and Wi-Fi resource transfer | Bounded discovery, peer trust, CID verification |
 | C | Gateway adapter | SSRF controls, allowlists, provenance, quotas |
 | D | Constrained transport profile | Separate spec, exact encoding, airtime/size limits, vectors |
 | E | Optional binary indexes | Stable schema, migration rules, golden vectors |
