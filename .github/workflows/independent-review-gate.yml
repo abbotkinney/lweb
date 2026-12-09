@@ -35,9 +35,8 @@ jobs:
               owner, repo, pull_number, per_page: 100
             });
 
-            // GitHub can return multiple reviews per person. Only the latest
-            // submitted review from each account determines that account's
-            // current disposition.
+            // Only the latest submitted review from each account determines
+            // that account's current disposition.
             const latestByReviewer = new Map();
             for (const review of response.data) {
               if (!review.user?.login || !review.submitted_at) continue;
@@ -53,12 +52,12 @@ jobs:
                 && review.commit_id === headSha
                 && review.user.login !== author
                 && review.user.type === "User"
-                && new RegExp("Reviewed head SHA:\\s*`" + headSha + "`").test(body)
+                && new RegExp("Reviewed head SHA:\\s*" + headSha).test(body)
                 && /Reviewer confirms they did not implement:\s*YES/i.test(body)
-                && /Reviewer provider\/tool:\\s*\\S+/i.test(body)
-                && /Tests run:\\s*\\S+/i.test(body)
-                && /Tests not run:\\s*\\S+/i.test(body)
-                && /Provider\/session identity limitation disclosed:\\s*YES/i.test(body);
+                && /Reviewer provider\/tool:\s*\S+/i.test(body)
+                && /Tests run:\s*\S+/i.test(body)
+                && /Tests not run:\s*\S+/i.test(body)
+                && /Provider\/session identity limitation disclosed:\s*YES/i.test(body);
             });
 
             if (valid.length === 0) {
