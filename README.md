@@ -18,6 +18,8 @@ Every compatibility-affecting change also requires a CHANGELOG.md entry recordin
 ## AI coordination and review
 - **AI_LABOR_POLICY.md** — task ownership, mandatory independent review, escalation, and Manus credit discipline.
 - **AGENT_REGISTRY.md** — current AI roster, assignments, and fallback reviewers.
+- **ENFORCEMENT_GAPS.md** — known GitHub controls not yet configured and owner checklist.
+- **review/** — recorded independent review reports and their limitations.
 - **AGENT_SETUP.md** — portable role instructions for ChatGPT, Grok, Gemini, Manus, and other tools.
 - Every implementation must be independently reviewed by a different agent before it is marked VERIFIED. No self-review. Owner approves merges.
 
