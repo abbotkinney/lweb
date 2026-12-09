@@ -33,6 +33,7 @@ Official docs:
 - ChatGPT: create a Project named LWeb — Compatibility Authority, LWeb — Architect, or LWeb — Adversarial Verifier. Add repo files as project sources (or connect GitHub if available) and paste the matching brief into Project instructions. Keep separate Projects or chats.
 - Claude: create one Project per role, add repository context, and paste the brief into Project Instructions. With Claude Code, clone the repo and use separate worktrees/branches.
 - Gemini: create one Gem per role (or dedicated workspace if offered), add repository context, and paste the brief into its instructions. With Gemini CLI, use a clean checkout and same role file/task brief.
+- Perplexity: create a Project (the former Spaces feature) for each role, add the matching role brief to Project instructions, and add repository files or connect GitHub if that connector is available in your account. Projects are the persistent workspace; a role prompt alone does not grant write access.
 - Other tools: use Project, Custom Instructions, Gem, Agent, or Workspace instructions. If app cannot connect to GitHub, provide a pinned ZIP/export or exact files and commit SHA. Do not assume it can read private content without authorization.
 
 ## Limitation
