@@ -28,7 +28,7 @@
 - Reviewer tests run and results:
 - Tests not run:
 - Findings and disposition:
-- Review status: REVIEW PENDING / CHANGES REQUESTED / VERIFIED
+- Review status: PROPOSED / IMPLEMENTED / REVIEW PENDING / CHANGES REQUESTED / VERIFIED / OWNER ACCEPTED
 - Provider/session identity limitation disclosed: YES / NO
 
 A review report is evidence, not proof of model identity. A review of an earlier SHA does not cover later commits. If the head changes, review the new head.
