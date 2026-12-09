@@ -34,6 +34,12 @@ python -m pytest
 
 The first resolver is deliberately local-only. It performs no network discovery, gateway access, remote code execution, or radio I/O.
 
+Run the example after installation:
+
+```bash
+python examples/local_demo.py
+```
+
 ## Design invariants
 
 1. Local installed/cached resources are checked before remote sources.
