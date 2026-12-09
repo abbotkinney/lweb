@@ -21,7 +21,7 @@ LWeb is not a replacement for the Internet, DNS, IP, HTTP, or routing. It is an 
 - **RP-13E** remains a separate security/authority project.
 - LWeb consumes published RP-13/RP-13E contracts through adapters; it does not absorb or redefine them.
 
-See [Architecture](docs/ARCHITECTURE.md), [Protocol boundaries](docs/PROTOCOL_BOUNDARIES.md), [Roadmap](docs/ROADMAP.md), and [Resource Resolution v0.1](spec/LWEB_RESOURCE_RESOLUTION_V0_1.md).
+See [Architecture](docs/ARCHITECTURE.md), [Transport Independence](docs/TRANSPORT_INDEPENDENCE.md), [Protocol boundaries](docs/PROTOCOL_BOUNDARIES.md), [Roadmap](docs/ROADMAP.md), and [Resource Resolution v0.1](spec/LWEB_RESOURCE_RESOLUTION_V0_1.md).
 
 ## Quick start
 
@@ -48,6 +48,6 @@ python examples/local_demo.py
 4. Network discovery and gateway access are opt-in policy decisions.
 5. RP-13 v1 frame and opcode semantics are not changed by LWeb.
 6. RP-13E owns its security envelope and authority rules.
-7. Proposed binary indexes are not formats until separately specified and tested.
+7. Proposed binary indexes are not formats until separately specified and tested.\n8. A resource has one identity regardless of transport; adapters do not redefine resource or protocol semantics.\n9. Discovery and route selection are LWeb responsibilities; authorization remains with the applicable security/profile authority.\n10. Large resources use an appropriate high-capacity path rather than being forced through constrained radio links.
 
 Work in feature branches. Preserve protocol repositories and frozen RFCs. Do not merge experimental changes into canonical protocol branches without review and conformance evidence.
