@@ -1,7 +1,7 @@
 # Three-agent governance
 
 ## Authority
-The repository owner is final authority for scope, normative changes, protected-branch merges, releases, security policy, and deployments. Agent roles are review/work assignments, not independent merge authority.
+The repository owner is final authority for scope, normative changes, protected-branch merges, releases, security policy, and deployments. Agent roles are review/work assignments, not independent merge authority. AI work is additionally governed by AI_LABOR_POLICY.md and AGENT_REGISTRY.md.
 
 ## Agent roles
 ### Agent 1 — Compatibility Authority
@@ -13,6 +13,8 @@ Owns LWeb resource identity, resolver, tables, manifests, cache, provenance, and
 ### Agent 3 — Independent Adversarial Verifier
 Independently challenges specifications and implementations, tests edge cases and cross-runtime parity, and reports severity with reproduction evidence. Must not approve work it authored.
 
+These protocol roles are distinct from provider assignments. ChatGPT, Grok, Gemini, Manus, and future tools may fill roles as recorded in AGENT_REGISTRY.md. A provider's role may change per task, but implementer and reviewer must remain independent.
+
 ## Required sequence
 1. Agent 1 establishes current behavior and compatibility evidence.
 2. Agent 2 proposes/builds the LWeb feature on a branch.
@@ -20,6 +22,9 @@ Independently challenges specifications and implementations, tests edge cases an
 4. Agent 1 confirms no unapproved baseline behavior changed.
 5. Agent 2 addresses findings and updates evidence.
 6. Owner decides merge/release.
+
+## Mandatory independent review
+Every implementation change MUST be reviewed by an agent other than the implementer. The reviewer inspects the exact PR diff and head commit, plus relevant baseline source and vectors. Self-review is prohibited. If no independent reviewer is available, mark REVIEW PENDING and do not claim verification. Prefer a different provider. High-risk compatibility/security changes should receive two independent reviews where practical. See AI_LABOR_POLICY.md for the full workflow and fallback chain.
 
 ## Compatibility history is mandatory
 Every compatibility-affecting change MUST:
@@ -41,4 +46,4 @@ If the platform supports it, agents may read, create branches, edit their own br
 Record exact question, competing interpretations, source evidence, distinguishing vectors, costs, and recommended experiment. Do not resolve disagreements by majority vote alone. Python reference/vectors/state transitions govern RP-13 v1; owner decides unresolved architecture questions.
 
 ## Enforcement boundary
-AGENTS.md, this file, and .agent.md files are instructions. They are not GitHub security controls. Configure branch protection, required status checks, and human approval separately. Agent labels or role names do not create independent GitHub identities.
+AGENTS.md, this file, AI_LABOR_POLICY.md, and .agent.md files are instructions. They are not GitHub security controls. Configure branch protection, required status checks, and human approval separately. Agent labels or role names do not create independent GitHub identities.
