@@ -10,7 +10,7 @@ Default branch: main
 
 | Control | Status | Evidence / next action |
 |---|---|---|
-| Exact-head independent review workflow | IMPLEMENTED IN BRANCH; CI VALIDATION PENDING | `.github/workflows/independent-review-gate.yml` checks the live review API for a latest APPROVED review from a non-author human account, attached to the exact current head, with required metadata. It is not a merge block until its status check is required in repository settings. |
+| Exact-head independent review workflow | IMPLEMENTED; INITIAL FAIL-CLOSED CI VALIDATION PASSED | `.github/workflows/independent-review-gate.yml` checks the live review API for a latest APPROVED review from a non-author human account, attached to the exact current head, with required metadata. Initial validation on head `24cb11c0b51eca4dbdcccef11b15d243aa742a1f`: workflow executed and correctly failed because no qualifying approval existed; the RP-13 conformance workflow passed. It is not a merge block until its status check is required in repository settings. Future commits automatically trigger revalidation. |
 | Protect `main` with a ruleset or branch protection | NOT CONFIGURED / NOT VERIFIED | Owner must inspect repository Settings → Rules → Rulesets (or Branches). Require pull requests and prevent direct pushes. |
 | Require the independent-review status check | NOT CONFIGURED / NOT VERIFIED | Require the exact job check name: `Independent non-author approval (exact head)`. The observed run is `48395254895`; it failed as intended because no qualifying review exists. |
 | Require the RP-13 conformance status check | NOT CONFIGURED / NOT VERIFIED | Require the exact job check name: `Frozen RP-13 Python baseline`. The observed run `48395254956` succeeded. |
