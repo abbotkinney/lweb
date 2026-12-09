@@ -12,6 +12,17 @@ This registry records the project's available AI work roles and fallback assignm
 | Manus | Credit-limited execution specialist | Repository/browser research and bounded audit | Multi-step browser tasks, structured repository investigations, narrowly scoped deliverables | Use only when capability justifies credit use. If credits are exhausted, transfer the task packet and partial findings to ChatGPT/Gemini/Grok. |
 | Additional tools | Unassigned until registered | Capability-specific | Use only after recording provider, role, access, limits, and reviewer independence | Add a row with actual provider/tool and verified capability; never assume access or quota. |
 
+## Identity model: provider is not GitHub account
+
+Record these as separate fields for every task:
+- **AI implementer/provider:** tool or provider that performed implementation; self-reported unless independently verifiable.
+- **AI reviewer/provider:** tool or provider that performed technical analysis; self-reported unless independently verifiable.
+- **Implementer GitHub account:** account that authored the PR/commits.
+- **Formal reviewer GitHub account:** account that submits the GitHub review object; must differ from the PR author.
+- **Owner account:** account/person with final merge authority.
+
+Using ChatGPT and Grok does not create independent GitHub identities if both connectors authenticate as the same GitHub user. Never share credentials or use alternate accounts to evade platform controls. A formal review must be submitted by a trusted non-author human collaborator. The reviewer may use AI assistance but is accountable for the review they submit.
+
 ## Assignment rules
 
 1. Every implementation task has exactly one accountable implementation owner.
@@ -22,17 +33,19 @@ This registry records the project's available AI work roles and fallback assignm
 6. If no independent reviewer is available, status remains REVIEW PENDING; do not waive the requirement.
 7. High-risk compatibility/security changes should receive two independent reviews where practical.
 8. Provider labels describe the tool used, not a cryptographically verified human or agent identity.
+9. A formal GitHub review object must be submitted by a non-author human account for merge approval. AI-generated reports and issue comments are supporting evidence, not substitutes.
+10. The repository owner retains final merge authority.
 
 ## Provider-specific role packets
 
 ### ChatGPT — coordinator / implementation lead
-Maintain the task queue, decompose work into bounded changes, preserve architectural boundaries, and consolidate evidence. When implementing, nominate Grok as reviewer; if unavailable, nominate Gemini. Never self-approve.
+Maintain the task queue, decompose work into bounded changes, preserve architectural boundaries, and consolidate evidence. When implementing, nominate Grok as technical reviewer; if unavailable, nominate Gemini. The formal GitHub approval must still come from an eligible non-author human. Never self-approve.
 
 ### Grok — independent reviewer
-Inspect the exact PR diff and commit. Reconstruct behavior from pinned RP-13/RP-13E source, Python reference, vectors, and tests. Challenge assumptions, identify regressions and missing tests, and report findings with file/line evidence. Do not rely solely on the implementer's summary. If Grok implements, Gemini or ChatGPT (if not involved in implementation) must review.
+Inspect the exact PR diff and commit. Reconstruct behavior from pinned RP-13/RP-13E source, Python reference, vectors, and tests. Challenge assumptions, identify regressions and missing tests, and report findings with file/line evidence. Do not rely solely on the implementer's summary. If Grok implements, it must not review that same change.
 
 ### Gemini — backup reviewer / second opinion
-Use the same independent review standard as Grok. When replacing Grok, inspect the same exact commit and baseline. If Gemini implements, Grok is preferred reviewer; otherwise ChatGPT may review only if it did not implement.
+Use the same independent review standard as Grok. When replacing Grok, inspect the same exact commit and baseline. If Gemini implements, assign Grok or another independent agent to review.
 
 ### Manus — bounded specialist
 Receive one finite task per run, with exact source paths/URLs, permitted actions, prohibited actions, output format, and stop condition. Ask it to save partial findings to a report before spending remaining credits. Do not assign continuous coordination or routine review when another available reviewer can do it.
@@ -49,7 +62,11 @@ BASE BRANCH:
 BASE COMMIT:
 FROZEN BASELINE HASHES:
 IMPLEMENTER (one):
-INDEPENDENT REVIEWER (different agent):
+IMPLEMENTER PROVIDER:
+IMPLEMENTER GITHUB ACCOUNT:
+AI REVIEWER (different agent):
+AI REVIEWER PROVIDER:
+FORMAL REVIEWER GITHUB ACCOUNT (non-author human):
 FALLBACK REVIEWER:
 ALLOWED FILES:
 PROHIBITED CHANGES:
@@ -68,16 +85,20 @@ Copy this block into the PR description or review report:
 TASK ID:
 IMPLEMENTER:
 IMPLEMENTER PROVIDER:
+IMPLEMENTER GITHUB ACCOUNT:
 PR URL:
 REVIEWED HEAD COMMIT:
-INDEPENDENT REVIEWER:
-REVIEWER PROVIDER:
+AI REVIEWER:
+AI REVIEWER PROVIDER:
+FORMAL REVIEWER GITHUB ACCOUNT:
 BASELINE HASH:
 FILES INSPECTED:
 FINDINGS (severity + file/line + evidence):
 TESTS RUN + RESULTS:
 TESTS NOT RUN:
 COMPATIBILITY IMPACT:
+GITHUB REVIEW URL/ID:
+GITHUB REVIEW STATE:
 UNRESOLVED OBJECTIONS:
 REVIEW STATUS: REVIEW PENDING | CHANGES REQUESTED | VERIFIED
 OWNER DECISION: PENDING
