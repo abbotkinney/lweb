@@ -3,8 +3,35 @@
 
 ## Change classification
 - [ ] Documentation only; no behavior or compatibility impact
+- [ ] Governance / process / agent-policy change
 - [ ] LWeb-only implementation; no RP-13/RP-13E behavior change
 - [ ] Compatibility-affecting change (complete below)
+- [ ] Vendored reference snapshot / dependency update (identify upstream source commit)
+
+## Implementation ownership
+- Task ID:
+- Implementer:
+- Implementer provider/tool:
+- Base branch and exact base commit:
+- Head commit:
+- Allowed files / scope:
+- Prohibited changes:
+
+## Independent review (required for EVERY PR, including governance-only PRs)
+- Independent reviewer (must differ from implementer):
+- Reviewer provider/tool (self-reported):
+- Exact reviewed head SHA:
+- Review date:
+- Review prompt or prompt-file path / digest:
+- Review artifact URL or repository path:
+- Reviewer confirms they did not implement this change: YES / NO
+- Reviewer tests run and results:
+- Tests not run:
+- Findings and disposition:
+- Review status: REVIEW PENDING / CHANGES REQUESTED / VERIFIED
+- Provider/session identity limitation disclosed: YES / NO
+
+A review report is evidence, not proof of model identity. A review of an earlier SHA does not cover later commits. If the head changes, review the new head.
 
 ## Compatibility evidence (required for every compatibility-affecting change)
 - Previous frozen baseline hash:
@@ -38,8 +65,11 @@ CHANGELOG requirement: Every compatibility-affecting change needs a CHANGELOG.md
 ## Review and authority
 - [ ] No vendored snapshot silently modified
 - [ ] No golden vector weakened/removed to make tests pass
-- [ ] Agent 3 did not review its own implementation
+- [ ] Independent reviewer is not the implementer
+- [ ] Exact reviewed SHA matches the PR head being considered
 - [ ] No unresolved BLOCKER remains
+- [ ] Required compatibility review obtained when applicable
 - [ ] Owner approval obtained where required
 
 ## Risks / follow-up
+- Enforcement gaps / settings not yet configured:
