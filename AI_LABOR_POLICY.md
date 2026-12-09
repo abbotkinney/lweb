@@ -4,13 +4,14 @@ Status: governance policy for contributors and AI-assisted work. The repository 
 
 ## 1. Core rule: no self-verification
 
-Every implementation change MUST receive an independent review by an agent other than the implementing agent. The reviewer must inspect the actual commit/diff and relevant source, not merely repeat the implementer's summary.
+Every implementation change MUST receive an independent review by an agent other than the implementing agent. Every PR, including documentation-only and governance-only PRs, must carry a review record; the review depth may be proportionate to risk, but the independent-review gate is not silently waived.
 
 - The implementer cannot be the sole reviewer or mark its own work verified.
 - A review is not a test run. Record static review, test execution, and hardware verification separately.
 - If no independent reviewer is available, the change remains **UNVERIFIED — REVIEW PENDING**. Do not merge it as verified.
 - The human repository owner makes the final merge and release decision.
 - For compatibility-affecting, security-sensitive, or cross-runtime changes, require two independent reviews where practical. At minimum, one reviewer must be independent of the implementer and must hold the Compatibility Authority role or explicitly consult that authority.
+- Governance changes must apply this policy to themselves. A PR that adds or modifies governance rules is not exempt from independent review.
 
 ## 2. Task ownership and labor allocation
 
@@ -57,6 +58,8 @@ Do not assume providers expose identical limits, context windows, repository acc
 - If two reviewers disagree, preserve both positions in the PR or REVIEW_RECORDS.md. Resolve using source evidence, vectors, reproducible tests, and owner decision—not majority vote.
 - A reviewer must disclose shared assumptions, missing context, unavailable tools, and unverified claims.
 - An AI-generated approval is evidence, not a substitute for CI, human approval, or repository protections.
+- Record the reviewer provider/tool as self-reported metadata. Where practical, retain the exact review prompt or a prompt-file digest and the review report. Do not describe provider labels, prompt hashes, or copied text as cryptographic proof of model identity or independent cognition.
+- A review applies only to the exact commit SHA inspected. Any subsequent change requires the reviewer to inspect the new head or explicitly identify the limited files/commits covered; do not carry an old approval forward silently.
 
 ## 6. Manus credit discipline
 
@@ -80,21 +83,25 @@ Do not treat a private chat, pasted summary, or agent memory as the canonical pr
 
 ## 8. Authority and enforcement boundary
 
-This policy is repository guidance. It does not itself create separate GitHub identities, enforce required reviews, configure branch protection, or prevent a contributor from merging. Those controls must be configured separately by the owner. Until configured, treat this policy as a process requirement and report enforcement gaps honestly.
+This policy is repository guidance. It does not itself create separate GitHub identities, enforce required reviews, configure branch protection, or prevent a contributor from merging. Those controls must be configured separately by the owner. Until configured, treat this policy as a process requirement and report enforcement gaps honestly. The current known gaps are tracked in ENFORCEMENT_GAPS.md.
 
 ## 9. Minimum PR review record
 
-Every PR must identify:
-- Implementer:
-- Independent reviewer:
-- Reviewer provider/tool (if known):
-- Reviewed head commit:
+Every PR, regardless of change classification, must identify:
+- Task ID:
+- Implementer and implementer provider/tool:
+- Independent reviewer and reviewer provider/tool (self-reported):
+- Reviewed head commit SHA:
 - Baseline hash:
 - Scope and compatibility impact:
+- Review prompt path/digest or prompt reference:
+- Review artifact URL/path:
+- Reviewer statement that they did not implement the change:
 - Tests run:
 - Tests not run:
 - Findings and disposition:
 - Compatibility Authority confirmation (when applicable):
 - Owner decision:
+- Provider/session identity limitation disclosed:
 
-If any field is unknown, write UNKNOWN or NOT RUN; do not invent it.
+If any field is unknown, write UNKNOWN or NOT RUN; do not invent it. A copied review report is not a GitHub review object. A provider label is not proof of model identity. A review of an earlier commit does not cover later changes.
