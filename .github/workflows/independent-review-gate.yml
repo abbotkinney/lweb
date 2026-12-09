@@ -54,7 +54,7 @@ jobs:
                 && review.user.login !== author
                 && review.user.type === "User"
                 && new RegExp("Reviewed head SHA:\\s*`" + headSha + "`").test(body)
-                && /Reviewer confirms they did not implement:\\s*YES/i.test(body)
+                && /Reviewer confirms they did not implement:\s*YES/i.test(body)
                 && /Reviewer provider\/tool:\\s*\\S+/i.test(body)
                 && /Tests run:\\s*\\S+/i.test(body)
                 && /Tests not run:\\s*\\S+/i.test(body)
