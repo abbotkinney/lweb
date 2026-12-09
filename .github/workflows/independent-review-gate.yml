@@ -1,6 +1,9 @@
 name: Independent review gate
 
 on:
+  push:
+    branches:
+      - "**"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   pull_request_review:
@@ -19,26 +22,39 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            let pr = context.payload.pull_request;
+
+            if (!pr && context.eventName === "push") {
+              const branch = context.ref.replace(/^refs\/heads\//, "");
+              const openPRs = await github.rest.pulls.list({
+                owner, repo, state: "open", head: owner + ":" + branch, per_page: 100
+              });
+              pr = openPRs.data[0];
+              if (!pr) {
+                core.info("No open pull request for pushed branch " + branch + "; review gate not applicable.");
+                return;
+              }
+            }
+
             if (!pr) {
-              core.setFailed("No pull request was supplied by the event.");
+              core.setFailed("No pull request could be resolved for this event.");
               return;
             }
 
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
             const pull_number = pr.number;
             const headSha = pr.head.sha;
             const author = pr.user.login;
 
-            const response = await github.rest.pulls.listReviews({
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
               owner, repo, pull_number, per_page: 100
             });
 
             // Only the latest submitted review from each account determines
             // that account's current disposition.
             const latestByReviewer = new Map();
-            for (const review of response.data) {
+            for (const review of reviews) {
               if (!review.user?.login || !review.submitted_at) continue;
               const previous = latestByReviewer.get(review.user.login);
               if (!previous || review.submitted_at > previous.submitted_at) {
