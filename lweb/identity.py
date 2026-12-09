@@ -22,7 +22,11 @@ def canonicalize_name(name: str) -> str:
     parsed = urlsplit(normalized)
     if parsed.scheme.lower() != "lweb" or not parsed.netloc or not parsed.path:
         raise InvalidResourceName("expected lweb://<authority>/<path>")
-    if parsed.username is not None or parsed.password is not None or parsed.port is not None:
+    try:
+        has_port = parsed.port is not None
+    except ValueError as exc:
+        raise InvalidResourceName("invalid authority port") from exc
+    if parsed.username is not None or parsed.password is not None or has_port:
         raise InvalidResourceName("userinfo and ports are not allowed")
     authority = parsed.netloc.lower()
     if not _AUTHORITY_RE.fullmatch(authority):
