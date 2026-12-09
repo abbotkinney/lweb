@@ -20,10 +20,18 @@ Independently inspect the source snapshots and Agent 1/2 deliverables. Try edge 
 
 Deliverable: evidence-based findings with severity, reproduction, affected vectors and contract impact. Do not approve work you authored.
 
+## AI provider assignment and handoff
+
+Use `AGENT_REGISTRY.md` for the current provider roster and reviewer fallback chain. Use `AI_LABOR_POLICY.md` for the mandatory independent-review workflow. Provider assignments may change per task; implementation ownership and review ownership must remain separate.
+
+Every task packet records one implementer, a different reviewer, the exact base/head commits, frozen baseline hashes, allowed files, acceptance criteria, test commands, and stop condition. Every PR records the independent review result. If no reviewer is available, status remains REVIEW PENDING.
+
 ## Handoff protocol
 
 - Use GitHub issues for questions and pull requests for changes.
 - Agent 1 posts compatibility findings before Agent 2 changes behavior-sensitive code.
 - Agent 3 reviews both specification and implementation PRs.
+- Agent 1 confirms no unapproved baseline behavior changed.
+- Agent 2 addresses findings and updates evidence.
 - Owner approval is required for normative changes and merges to protected main.
 - If tests cannot run, mark them NOT RUN. Never infer success from compilation or copied fixtures.
