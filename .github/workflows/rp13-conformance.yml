@@ -20,13 +20,15 @@ jobs:
         run: |
           set -euo pipefail
           VECTOR="references/rp13/vectors.json"
-          echo "git_blob_sha1=$(git hash-object "$VECTOR")" | tee baseline-hashes.txt
-          echo "sha256=$(sha256sum "$VECTOR" | awk '{print $1}')" | tee -a baseline-hashes.txt
+          ACTUAL_GIT="$(git hash-object "$VECTOR")"
+          ACTUAL_SHA256="$(sha256sum "$VECTOR" | awk '{print $1}')"
+          echo "git_blob_sha1=$ACTUAL_GIT" | tee baseline-hashes.txt
+          echo "sha256=$ACTUAL_SHA256" | tee -a baseline-hashes.txt
           echo "rp13_source_commit=92317237f2e5001020869c1d51687467c35efcbb" | tee -a baseline-hashes.txt
           echo "rp13e_source_commit=68089d66915dcc9d93f1b713555709d9eacba6ef" | tee -a baseline-hashes.txt
-          EXPECTED="2b756bba29911c51ef6c8e974f3d4ad7111d45c6"
-          ACTUAL="$(git hash-object "$VECTOR")"
-          if [[ "$ACTUAL" != "$EXPECTED" ]]; then
+          EXPECTED_GIT="2b756bba29911c51ef6c8e974f3d4ad7111d45c6"
+          EXPECTED_SHA256="01c4043dd0170f6935dd7d7864497871210b8e2523dd00b64782ff6b899695cc"
+          if [[ "$ACTUAL_GIT" != "$EXPECTED_GIT" || "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
             echo "::error::Frozen RP-13 vector corpus changed; update BASELINE.json and CHANGELOG only through reviewed compatibility procedure."
             exit 1
           fi
