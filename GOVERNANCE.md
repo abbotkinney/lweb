@@ -1,71 +1,44 @@
 # Three-agent governance
 
 ## Authority
-
-The repository owner is project governor and final authority for scope, normative changes, protected-branch merges, releases, security-policy changes, and deployments. Agents may work autonomously within their assigned role and branch permissions but may not silently change a frozen contract.
+The repository owner is final authority for scope, normative changes, protected-branch merges, releases, security policy, and deployments. Agent roles are review/work assignments, not independent merge authority.
 
 ## Agent roles
+### Agent 1 — Compatibility Authority
+Audits RP-13/RP-13E source, vectors, tests, and state transitions. Maintains the compatibility matrix and identifies affected vectors. Does not redefine protocol behavior.
 
-### Agent 1 — Compatibility authority
-- Audits RP-13/RP-13E source, RFCs, vectors, tests, branches and relevant history.
-- Documents exact opcode/field semantics, implicit defaults, blank/zero/sentinel behavior, callbacks, dispatch, lease effects and state transitions.
-- Maintains `COMPATIBILITY.md` and raises compatibility objections.
-- Does not independently redefine or rewrite the protocol.
+### Agent 2 — LWeb Architect
+Owns LWeb resource identity, resolver, tables, manifests, cache, provenance, and adapters. Builds LWeb without changing RP-13/RP-13E contracts.
 
-### Agent 2 — LWeb architect and implementation lead
-- Owns LWeb resource identity, resolver, tables, manifests, cache, provenance and adapter implementation.
-- Maps LWeb operations to existing RP-13/RP-13E behavior only when semantics match.
-- Works on feature branches and opens pull requests.
-- Does not change RP-13/RP-13E source repositories as part of an LWeb change unless separately authorized.
+### Agent 3 — Independent Adversarial Verifier
+Independently challenges specifications and implementations, tests edge cases and cross-runtime parity, and reports severity with reproduction evidence. Must not approve work it authored.
 
-### Agent 3 — Independent adversarial verifier
-- Reviews independently; does not author the implementation it approves.
-- Challenges assumptions, tests edge cases, compares runtimes, checks standard reuse and measures bounded-resource behavior.
-- Reports BLOCKER, MAJOR, MINOR or OBSERVATION with reproduction evidence.
-- Does not silently rewrite specifications or approve its own work.
-
-## Shared workflow
-
-1. Agent 1 establishes the behavior and compatibility evidence.
+## Required sequence
+1. Agent 1 establishes current behavior and compatibility evidence.
 2. Agent 2 proposes/builds the LWeb feature on a branch.
-3. Agent 3 independently tests and reviews it.
+3. Agent 3 independently tests and reviews.
 4. Agent 1 confirms no unapproved baseline behavior changed.
-5. Agent 2 addresses findings and updates tests/docs.
-6. Owner decides whether to merge/release.
+5. Agent 2 addresses findings and updates evidence.
+6. Owner decides merge/release.
 
-Agents communicate through GitHub issues, pull requests, review comments, commits, shared docs and test artifacts. A model's private chat is not the source of truth.
+## Compatibility history is mandatory
+Every compatibility-affecting change MUST:
+- run the frozen RP-13 Python baseline before modification and record results;
+- identify current behavior, source function, triggering frame/context, and state transition;
+- list every affected vector/test by name;
+- explain why current behavior is wrong or insufficient;
+- define intended behavior, mixed-version impact, costs, migration, and rollback;
+- add positive and negative vectors verified against the Python reference;
+- add a CHANGELOG.md entry containing the previous frozen-baseline hash and the new frozen-baseline hash;
+- receive Agent 1 review, independent Agent 3 review, and explicit owner approval.
+
+The previous hash must match the immediately preceding accepted CHANGELOG entry. A PR missing the entry is incomplete. Do not edit historical entries to conceal a transition. If the baseline fails, record BASELINE FAILURE; do not change vectors to manufacture a pass.
 
 ## Autonomous permissions
-
-Permitted without owner-by-owner approval, if the connected agent platform supports it:
-- read repository and reference files;
-- create feature branches;
-- edit files on its own branch;
-- run local tests and static checks;
-- commit changes;
-- open issues and pull requests;
-- comment on pull requests and report results.
-
-Owner approval remains required for:
-- merging into protected main or release branches;
-- changing normative RP-13/RP-13E behavior;
-- changing registry assignments or compatibility policy;
-- changing repository settings, branch protection, secrets or permissions;
-- releasing packages/firmware or deploying production systems;
-- hardware transmissions or tests with material battery, airtime, safety or regulatory impact.
+If the platform supports it, agents may read, create branches, edit their own branch, run tests, commit, open PRs, and comment. Owner approval is required for merges, normative protocol changes, registry changes, repository settings/branch protection, secrets/permissions, releases/deployments, and hardware transmissions with material battery/airtime/safety/regulatory impact.
 
 ## Conflict resolution
+Record exact question, competing interpretations, source evidence, distinguishing vectors, costs, and recommended experiment. Do not resolve disagreements by majority vote alone. Python reference/vectors/state transitions govern RP-13 v1; owner decides unresolved architecture questions.
 
-When agents disagree, record:
-- exact question;
-- competing interpretations;
-- source evidence for each;
-- vectors that distinguish the interpretations;
-- cost and compatibility consequences;
-- recommended experiment.
-
-Do not resolve a disagreement by majority vote alone. The normative source and Python reference baseline govern RP-13 v1 behavior. The owner decides unresolved architecture and product questions.
-
-## Branch policy
-
-Use names such as `feat/<topic>`, `spec/<topic>`, `test/<topic>`, and `fix/<topic>`. Never force-push shared branches. Do not merge an implementation PR while a BLOCKER remains open. Keep the initial governance branch separate from main until reviewed.
+## Enforcement boundary
+AGENTS.md, this file, and .agent.md files are instructions. They are not GitHub security controls. Configure branch protection, required status checks, and human approval separately. Agent labels or role names do not create independent GitHub identities.
