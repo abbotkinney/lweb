@@ -11,7 +11,7 @@ def test_rid_is_stable_for_canonical_equivalent_names():
 
 @pytest.mark.parametrize("name", ["", "https://venice/report", "lweb://venice",
     "lweb://venice/a//b", "lweb://venice/../secret", "lweb://venice/%2e%2e/secret",
-    "lweb://user@venice/report", "lweb://venice:80/report"])
+    "lweb://user@venice/report", "lweb://venice:80/report", "lweb://venice:bad/report"])
 def test_rejects_invalid_names(name):
     with pytest.raises(InvalidResourceName):
         canonicalize_name(name)
