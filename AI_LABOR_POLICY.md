@@ -60,6 +60,11 @@ Do not assume providers expose identical limits, context windows, repository acc
 - An AI-generated approval is evidence, not a substitute for CI, human approval, or repository protections.
 - Record the reviewer provider/tool as self-reported metadata. Where practical, retain the exact review prompt or a prompt-file digest and the review report. Do not describe provider labels, prompt hashes, or copied text as cryptographic proof of model identity or independent cognition.
 - A review applies only to the exact commit SHA inspected. Any subsequent change requires the reviewer to inspect the new head or explicitly identify the limited files/commits covered; do not carry an old approval forward silently.
+- **Provider identity and GitHub identity are different things.** Using Grok instead of ChatGPT does not create a separate GitHub reviewer if both integrations authenticate as the same GitHub account.
+- The formal GitHub reviewer must use an account different from the PR author. Never share credentials, impersonate another account, or use the author's account to manufacture independence.
+- The required formal approval for merge readiness must be submitted by a non-author human GitHub account. AI tools may prepare and challenge the review, but the human reviewer owns the formal submission and must evaluate the diff/report independently.
+- A GitHub review object establishes the submitting account, review state, and reviewed commit ID. It does not prove which AI model generated the analysis or that every line was read.
+- Bot/GitHub App reviews may provide additional evidence, but do not replace the required non-author human approval under the current policy.
 
 ## 6. Manus credit discipline
 
@@ -85,18 +90,22 @@ Do not treat a private chat, pasted summary, or agent memory as the canonical pr
 
 This policy is repository guidance. It does not itself create separate GitHub identities, enforce required reviews, configure branch protection, or prevent a contributor from merging. Those controls must be configured separately by the owner. Until configured, treat this policy as a process requirement and report enforcement gaps honestly. The current known gaps are tracked in ENFORCEMENT_GAPS.md.
 
+The workflow in `.github/workflows/independent-review-gate.yml` checks for an actual APPROVED review object from a non-author human GitHub account on the exact current PR head, with required review metadata. The workflow is only a merge gate after the repository owner marks its status check as required in branch protection or a ruleset. A workflow file alone does not protect a branch.
+
 ## 9. Minimum PR review record
 
 Every PR, regardless of change classification, must identify:
 - Task ID:
 - Implementer and implementer provider/tool:
 - Independent reviewer and reviewer provider/tool (self-reported):
+- Formal reviewer GitHub account (must differ from PR author):
 - Reviewed head commit SHA:
 - Baseline hash:
 - Scope and compatibility impact:
 - Review prompt path/digest or prompt reference:
 - Review artifact URL/path:
 - Reviewer statement that they did not implement the change:
+- GitHub review URL/ID and submitted state:
 - Tests run:
 - Tests not run:
 - Findings and disposition:
@@ -105,3 +114,7 @@ Every PR, regardless of change classification, must identify:
 - Provider/session identity limitation disclosed:
 
 If any field is unknown, write UNKNOWN or NOT RUN; do not invent it. A copied review report is not a GitHub review object. A provider label is not proof of model identity. A review of an earlier commit does not cover later changes.
+
+## 10. Current PR #1 exception status
+
+There is no exception for PR #1. It remains draft/unmerged until a non-author human GitHub account submits a formal review of the exact current head, the required checks pass, and the owner makes an explicit decision. Historical audit reports and issue comments are not review objects.
