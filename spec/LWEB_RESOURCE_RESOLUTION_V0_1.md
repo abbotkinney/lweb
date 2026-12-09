@@ -1,11 +1,11 @@
-<!-- Source: abbotkinney/RP13, branch spec/lweb-resource-resolution-v0.1, commit feb39dbbf1f3ccba1beb7ccbc09f2f5952b3cae8. Copied verbatim; original remains authoritative for its RP-13 branch context. -->
+<!-- Derived from abbotkinney/RP13, branch spec/lweb-resource-resolution-v0.1, commit feb39dbbf1f3ccba1beb7ccbc09f2f5952b3cae8. The RP-13 source document remains preserved in its original repository. -->
 
 # LWeb Resource Resolution Specification v0.1
 
 **Status:** Experimental architecture specification  
-**Target repository:** RP-13  
+**Target repository:** LWeb  
 **Branch:** `spec/lweb-resource-resolution-v0.1`  
-**Authority:** This document is subordinate to `RFC0001-DRAFT.md`. It does not amend the RP-13 v1 wire contract.
+**Authority:** This document defines the LWeb application/resource layer. It does not amend RP-13 or RP-13E; their own normative specifications remain authoritative for their respective protocol and security behavior.
 
 ## 1. Purpose
 
