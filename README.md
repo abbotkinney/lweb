@@ -16,12 +16,14 @@ The RP-13 Python reference implementation, its shared vectors, and documented re
 Every compatibility-affecting change also requires a CHANGELOG.md entry recording the frozen-baseline hash of the previous change and the new baseline hash. See compatibility/BASELINE.json and CHANGELOG.md.
 
 ## AI coordination and review
-- **AI_LABOR_POLICY.md** — task ownership, mandatory independent review, escalation, and Manus credit discipline.
-- **AGENT_REGISTRY.md** — current AI roster, assignments, and fallback reviewers.
+- **AI_LABOR_POLICY.md** — task ownership, mandatory independent review, formal GitHub reviewer identity, and review requirements.
+- **AGENT_REGISTRY.md** — AI provider roster, role assignments, and separation of provider identity from GitHub account identity.
+- **GOVERNANCE.md** — protocol authority and owner approval.
+- **GOVERNANCE_ENFORCEMENT_PLAN.md** — hybrid human/AI review workflow, exact-head gate, branch protection rollout, and future GitHub App phase.
 - **ENFORCEMENT_GAPS.md** — known GitHub controls not yet configured and owner checklist.
 - **review/** — recorded independent review reports and their limitations.
 - **AGENT_SETUP.md** — portable role instructions for ChatGPT, Grok, Gemini, Manus, and other tools.
-- Every implementation must be independently reviewed by a different agent before it is marked VERIFIED. No self-review. Owner approves merges.
+- Every implementation must be independently reviewed by a different agent before it is marked VERIFIED. Formal merge approval must come from a non-author human GitHub account. No self-review. Owner approves merges.
 
 ## Start here
 - AGENTS.md — instructions for automated agents.
