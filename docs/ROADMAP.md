@@ -16,25 +16,36 @@
 - Add file-backed content store with atomic writes and quotas.
 - Add dependency graph validation and cycle/depth/fan-out limits.
 
-## Phase B — LAN
-- Specify peer-advertisement contract.
-- Implement bounded LAN discovery, disabled by default.
-- Enforce deadlines, peer fan-out, concurrency, request limits, and rate limits.
-- Verify manifest policy and CID before returning peer content.
+## Phase B — transport contract and simulation
+- Define adapter lifecycle, buffer ownership, packet envelope, addressing, capabilities, errors, and delivery semantics.
+- Implement deterministic in-memory transport and UDP adapter.
+- Prove RP-13 frame bytes pass unchanged through UDP against canonical golden vectors.
+- Test multi-node simulation, duplicates, timeouts, and route failover without radio hardware.
 
-## Phase C — gateway
+## Phase C — discovery and Wi-Fi resource handoff
+- Specify bounded NODE_ANNOUNCE, SERVICE_QUERY, RESOURCE_QUERY, and RESOURCE_ADVERTISE application operations; do not allocate RP-13 opcodes.
+- Implement peer/service/resource directories with expiry, quotas, and poisoning defenses.
+- Implement Wi-Fi resource transfer and CID-verified cache handoff.
+- Demonstrate discovery over a constrained path and bulk retrieval over Wi-Fi while preserving the same RID/CID.
+
+## Phase D — RP-13E integration
+- Integrate the authoritative RP-13E implementation and documented security profile; do not reimplement cryptography or FSM semantics in LWeb.
+- Test authenticated forwarding across different simulated transports and replay rejection.
+- Specify per-operation authentication and authorization requirements.
+
+## Phase E — direct LoRa and LoRaWAN
+- Specify direct-LoRa link/MAC, addressing, routing, scheduling, airtime, and regulatory constraints before hardware implementation.
+- Implement the SX126x adapter and batch hardware validation after software simulation passes.
+- Implement LoRaWAN as a separate managed-network adapter with region/data-rate payload limits, device-class/downlink constraints, and interoperability tests.
+- Never assume mesh semantics for LoRaWAN or bulk-resource transfer over constrained radio.
+
+## Phase F — gateways and browser
 - Add explicit gateway registry and caller policy.
 - Enforce destination allowlists and SSRF protections.
-- Normalize upstream content into installed LWeb schemas.
-- Preserve provenance and retrieval timestamps.
+- Normalize upstream content into installed LWeb schemas and preserve provenance.
+- Implement local-first name resolution and browser integration; keep Internet access optional.
 
-## Phase D — constrained transport
-- Read current authoritative RP-13/RP-13E specifications before defining an adapter.
-- Create a separately versioned compact resource-announcement profile.
-- Define exact encoding, size, fragmentation/no-fragmentation behavior, airtime budget, authentication, and golden vectors.
-- Do not alter RP-13 v1 or imply bulk object transfer over LoRa.
-
-## Phase E/F — storage and runtimes
+## Phase G — storage and runtimes
 - Specify binary indexes only after logical schema stabilizes.
 - Add C/embedded and JavaScript implementations against shared conformance vectors.
 - Integrate Venice Mesh as the first application.
