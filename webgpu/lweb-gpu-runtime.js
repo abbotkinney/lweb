@@ -21,15 +21,15 @@ export class LWebGPUContext{
   this.onStatus("LWeb GPU device ready.");return true;
  }
  requireDevice(){if(!this.device||this.state!=="ready")throw new Error("LWeb GPU device is not ready; use the CPU path.");}
+ assertIdAvailable(id){if(typeof id!=="string"||!id)throw new TypeError("resource id required");if(this.resources.has(id))throw new Error("GPU resource id already exists: "+id);}
  ensureBudget(sizeBytes){if(!Number.isFinite(sizeBytes)||sizeBytes<0||this.allocatedBytes+sizeBytes>this.maxBytes)throw new RangeError("LWeb GPU resource memory cap exceeded");}
  track(id,kind,resource,sizeBytes=0){
-  if(typeof id!=="string"||!id)throw new TypeError("resource id required");
-  if(this.resources.has(id))throw new Error("GPU resource id already exists: "+id);
+  this.assertIdAvailable(id);
   this.ensureBudget(sizeBytes);
   this.resources.set(id,{kind,resource,sizeBytes});this.allocatedBytes+=sizeBytes;return resource;
  }
  createBuffer({id,size,usage,mappedAtCreation=false}){
-  this.requireDevice();if(!Number.isInteger(size)||size<4||size%4)throw new RangeError("GPU buffer size must be a positive multiple of four");
+  this.requireDevice();this.assertIdAvailable(id);if(!Number.isInteger(size)||size<4||size%4)throw new RangeError("GPU buffer size must be a positive multiple of four");
   this.ensureBudget(size);
   return this.track(id,"buffer",this.device.createBuffer({size,usage,mappedAtCreation}),size);
  }
@@ -43,17 +43,17 @@ export class LWebGPUContext{
   return{buffer,sha256:hex,byteLength:data.byteLength,verified:true};
  }
  createTexture({id,width,height,layers=1,format="rgba8unorm",bytesPerPixel=4,usage}){
-  this.requireDevice();if(![width,height,layers].every(Number.isInteger)||width<1||height<1||layers<1)throw new RangeError("invalid texture dimensions");
+  this.requireDevice();this.assertIdAvailable(id);if(![width,height,layers].every(Number.isInteger)||width<1||height<1||layers<1)throw new RangeError("invalid texture dimensions");
   if(!Number.isInteger(bytesPerPixel)||bytesPerPixel<1||bytesPerPixel>16)throw new RangeError("bytesPerPixel must be 1..16");const estimate=width*height*layers*bytesPerPixel;this.ensureBudget(estimate);return this.track(id,"texture",this.device.createTexture({size:{width,height,depthOrArrayLayers:layers},dimension:"2d",format,usage}),estimate);
  }
- createSampler({id,...descriptor}){this.requireDevice();return this.track(id,"sampler",this.device.createSampler(descriptor),0);}
- createShaderModule({id,code}){this.requireDevice();return this.track(id,"shader",this.device.createShaderModule({code}),0);}
- createBindGroupLayout({id,entries}){this.requireDevice();return this.track(id,"bind-group-layout",this.device.createBindGroupLayout({entries}),0);}
- createPipelineLayout({id,bindGroupLayouts}){this.requireDevice();return this.track(id,"pipeline-layout",this.device.createPipelineLayout({bindGroupLayouts}),0);}
- createBindGroup({id,layout,entries}){this.requireDevice();return this.track(id,"bind-group",this.device.createBindGroup({layout,entries}),0);}
- createComputePipeline({id,layout,compute}){this.requireDevice();return this.track(id,"compute-pipeline",this.device.createComputePipeline({layout,compute}),0);}
- createRenderPipeline({id,layout,vertex,fragment,primitive}){this.requireDevice();return this.track(id,"render-pipeline",this.device.createRenderPipeline({layout,vertex,fragment,primitive}),0);}
- createQuerySet({id,type="timestamp",count=2}){this.requireDevice();return this.track(id,"query-set",this.device.createQuerySet({type,count}),0);}
+ createSampler({id,...descriptor}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"sampler",this.device.createSampler(descriptor),0);}
+ createShaderModule({id,code}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"shader",this.device.createShaderModule({code}),0);}
+ createBindGroupLayout({id,entries}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"bind-group-layout",this.device.createBindGroupLayout({entries}),0);}
+ createPipelineLayout({id,bindGroupLayouts}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"pipeline-layout",this.device.createPipelineLayout({bindGroupLayouts}),0);}
+ createBindGroup({id,layout,entries}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"bind-group",this.device.createBindGroup({layout,entries}),0);}
+ createComputePipeline({id,layout,compute}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"compute-pipeline",this.device.createComputePipeline({layout,compute}),0);}
+ createRenderPipeline({id,layout,vertex,fragment,primitive}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"render-pipeline",this.device.createRenderPipeline({layout,vertex,fragment,primitive}),0);}
+ createQuerySet({id,type="timestamp",count=2}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"query-set",this.device.createQuerySet({type,count}),0);}
  createCommandEncoder(descriptor={}){this.requireDevice();return this.device.createCommandEncoder(descriptor);}
  submit(encoder){this.requireDevice();this.queue.submit([encoder.finish()]);}
  destroyResource(id){const entry=this.resources.get(id);if(!entry)return false;entry.resource.destroy?.();this.allocatedBytes-=entry.sizeBytes;this.resources.delete(id);return true;}
