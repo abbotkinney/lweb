@@ -16,6 +16,6 @@ test("decodeAndPack applies CPU validation before packing",()=>{
 });
 test("resource report begins in a clean uninitialized state",()=>{
  const runtime=new LWebGPUContext({maxBytes:1024});
- assert.deepEqual(runtime.report(),{state:"uninitialized",registeredProtocolAdapters:[],resourceCounts:{},allocatedBytes:0,memoryCapBytes:1024});
+ assert.deepEqual(runtime.report(),{state:"uninitialized",features:[],registeredProtocolAdapters:[],resourceCounts:{},allocatedBytes:0,memoryCapBytes:1024});
  assert.equal(runtime.destroyResource("missing"),false);
 });
