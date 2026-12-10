@@ -92,6 +92,7 @@ pub struct ResolvedResource {
     pub schema_version: String,
     pub publisher_id: String,
     pub generation: u64,
+    pub expires_at: u64,
     pub content: Vec<u8>,
 }
 
@@ -156,6 +157,7 @@ impl<V: PublisherVerifier> Resolver<V> {
             schema_version: entry.manifest.schema_version.clone(),
             publisher_id: entry.manifest.publisher_id.clone(),
             generation: entry.manifest.generation,
+            expires_at: entry.manifest.expires_at,
             content: entry.content.clone(),
         })
     }
