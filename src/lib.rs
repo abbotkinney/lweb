@@ -29,12 +29,15 @@ pub struct Manifest {
 impl Manifest {
     /// Stable signed bytes. Field order and length-prefix encoding are versioned.
     pub fn signing_bytes(&self) -> Vec<u8> {
-        let fields = [
+        let generation = self.generation.to_string();
+        let handle = self.handle.to_string();
+        let issued_at = self.issued_at.to_string();
+        let expires_at = self.expires_at.to_string();
+        let fields: [&[u8]; 10] = [
             self.uri.as_bytes(), self.namespace_id.as_bytes(), self.table_id.as_bytes(),
-            self.generation.to_string().as_bytes(), self.handle.to_string().as_bytes(),
-            self.content_id.as_bytes(), self.schema_version.as_bytes(),
-            self.publisher_id.as_bytes(), self.issued_at.to_string().as_bytes(),
-            self.expires_at.to_string().as_bytes(),
+            generation.as_bytes(), handle.as_bytes(), self.content_id.as_bytes(),
+            self.schema_version.as_bytes(), self.publisher_id.as_bytes(),
+            issued_at.as_bytes(), expires_at.as_bytes(),
         ];
         let mut out = b"LWEB-MANIFEST-V1\0".to_vec();
         for field in fields {
