@@ -1,7 +1,7 @@
 //! Loopback-only HTTP facade for the local LWeb resolver cache.
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use ed25519_dalek::VerifyingKey;
-use lweb_resolver::{Ed25519PublisherVerifier, Manifest, PublisherVerifier, ResolveError, Resolver};
+use lweb_resolver::{Ed25519PublisherVerifier, Manifest, ResolveError, Resolver};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::env;
@@ -32,7 +32,7 @@ fn load_resolver(cache_dir: &Path, key_file: &Path, now: u64)
     let mut keys = BTreeMap::new();
     for (publisher, encoded) in key_json {
         let bytes = URL_SAFE_NO_PAD.decode(encoded)?;
-        let raw: [u8; 32] = bytes.try_into().map_err(|_| "publisher public key must be 32 bytes")?;
+        let raw: [u8; 32] = bytes.try_into().map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, "publisher public key must be 32 bytes"))?;
         keys.insert(publisher, VerifyingKey::from_bytes(&raw)?);
     }
     let verifier = Ed25519PublisherVerifier::new(keys);
@@ -44,7 +44,7 @@ fn load_resolver(cache_dir: &Path, key_file: &Path, now: u64)
             let path = item?.path();
             if path.extension().and_then(|v| v.to_str()) != Some("json") { continue; }
             let manifest: Manifest = serde_json::from_slice(&fs::read(&path)?)?;
-            let digest = manifest.content_id.strip_prefix("sha256:").ok_or("manifest CID must use SHA-256")?;
+            let digest = manifest.content_id.strip_prefix("sha256:").ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "manifest CID must use SHA-256"))?;
             let content = fs::read(content_dir.join(digest))?;
             resolver.publish(manifest, content, now)
                 .map_err(|e| format!("manifest {} rejected: {e:?}", path.display()))?;
@@ -80,10 +80,10 @@ fn query_value(url: &str, name: &str) -> Option<String> {
 
 fn respond(request: tiny_http::Request, status: u16, body: String) {
     let mut response=Response::from_string(body).with_status_code(StatusCode(status));
-    if let Ok(header)=Header::from_bytes("Content-Type","application/json; charset=utf-8") {
+    if let Ok(header)=Header::from_bytes(b"Content-Type".as_slice(),b"application/json; charset=utf-8".as_slice()) {
         response=response.with_header(header);
     }
-    if let Ok(header)=Header::from_bytes("Cache-Control","no-store") {
+    if let Ok(header)=Header::from_bytes(b"Cache-Control".as_slice(),b"no-store".as_slice()) {
         response=response.with_header(header);
     }
     let _=request.respond(response);
@@ -102,7 +102,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("lwebd only binds to loopback; use an authenticated TLS reverse proxy for remote access".into());
     }
     let resolver=load_resolver(Path::new(cache_dir),Path::new(key_file),now_seconds())?;
-    let server=Server::http(address).map_err(|e|format!("could not bind LWeb daemon: {e}"))?;
+    let server=Server::http(address).map_err(|e|std::io::Error::new(std::io::ErrorKind::Other,format!("could not bind LWeb daemon: {e}")))?;
     for request in server.incoming_requests() {
         if request.method()!=&Method::Get {
             respond(request,405,r#"{"error":"read-only resolver"}"#.into());continue;
