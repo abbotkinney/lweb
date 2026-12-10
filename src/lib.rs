@@ -53,6 +53,24 @@ pub trait PublisherVerifier {
     fn verify(&self, publisher_id: &str, message: &[u8], signature: &[u8]) -> bool;
 }
 
+/// Explicit publisher-ID → Ed25519 public-key verifier.
+pub struct Ed25519PublisherVerifier {
+    keys: BTreeMap<String, VerifyingKey>,
+}
+impl Ed25519PublisherVerifier {
+    pub fn new(keys: BTreeMap<String, VerifyingKey>) -> Self { Self { keys } }
+    pub fn insert(&mut self, publisher_id: impl Into<String>, key: VerifyingKey) {
+        self.keys.insert(publisher_id.into(), key);
+    }
+}
+impl PublisherVerifier for Ed25519PublisherVerifier {
+    fn verify(&self, publisher_id: &str, message: &[u8], signature: &[u8]) -> bool {
+        let Some(key) = self.keys.get(publisher_id) else { return false; };
+        let Ok(bytes): Result<[u8; 64], _> = signature.try_into() else { return false; };
+        key.verify(message, &Signature::from_bytes(&bytes)).is_ok()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResolveError {
     InvalidManifest,
