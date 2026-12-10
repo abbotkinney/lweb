@@ -4,6 +4,7 @@
 //! authority, or treat a resolved resource as an executable capability.
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use std::collections::BTreeMap;
 
 const MAX_URI: usize = 512;
@@ -224,6 +225,24 @@ mod tests {
         let mut r = Resolver::new(Accept, 8);
         r.publish(manifest(b"x", 1), b"x".to_vec(), 10).unwrap();
         assert_eq!(r.publish(manifest(b"x", 1), b"x".to_vec(), 10), Err(ResolveError::DuplicateReference));
+    }
+    #[test]
+    fn ed25519_publisher_signature_is_verified() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let key = SigningKey::from_bytes(&[4; 32]);
+        let mut m = manifest(b"signed-content", 1);
+        m.signature.clear();
+        let signature = key.sign(&m.signing_bytes());
+        m.signature = signature.to_bytes().to_vec();
+        let verifier = Ed25519PublisherVerifier::new(BTreeMap::from([
+            ("node-a".to_owned(), key.verifying_key())
+        ]));
+        let mut resolver = Resolver::new(verifier, 8);
+        resolver.publish(m.clone(), b"signed-content".to_vec(), 10).unwrap();
+        m.signature[0] ^= 1;
+        assert!(!Ed25519PublisherVerifier::new(BTreeMap::from([
+            ("node-a".to_owned(), key.verifying_key())
+        ])).verify("node-a", &m.signing_bytes(), &m.signature));
     }
     #[test] fn resolver_capacity_is_bounded() {
         let mut r = Resolver::new(Accept, 0);
