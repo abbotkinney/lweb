@@ -102,7 +102,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("lwebd only binds to loopback; use an authenticated TLS reverse proxy for remote access".into());
     }
     let resolver=load_resolver(Path::new(cache_dir),Path::new(key_file),now_seconds())?;
-    let server=Server::http(address).map_err(|e|std::io::Error::new(std::io::ErrorKind::Other,format!("could not bind LWeb daemon: {e}")))?;
+    let server=Server::http(address).map_err(|e|std::io::Error::other(format!("could not bind LWeb daemon: {e}")))?;
     for request in server.incoming_requests() {
         if request.method()!=&Method::Get {
             respond(request,405,r#"{"error":"read-only resolver"}"#.into());continue;
