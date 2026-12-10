@@ -1,8 +1,0 @@
-{
-  "name": "lweb",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs"
-  }
-}
