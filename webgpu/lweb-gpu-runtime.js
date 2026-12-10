@@ -16,7 +16,8 @@ export class LWebGPUContext{
  async init(){
   if(!navigator.gpu){this.state="cpu-only";this.onStatus("WebGPU unavailable; CPU adapters remain usable.");return false;}
   this.adapter=await navigator.gpu.requestAdapter();if(!this.adapter){this.state="cpu-only";this.onStatus("No GPU adapter; CPU adapters remain usable.");return false;}
-  this.device=await this.adapter.requestDevice();this.queue=this.device.queue;this.state="ready";
+  const requiredFeatures=this.adapter.features.has("timestamp-query")?["timestamp-query"]:[];
+  this.device=await this.adapter.requestDevice({requiredFeatures});this.queue=this.device.queue;this.state="ready";
   this.device.lost.then(info=>{this.state="lost";this.onStatus("GPU device lost: "+info.message);});
   this.onStatus("LWeb GPU device ready.");return true;
  }
@@ -53,11 +54,11 @@ export class LWebGPUContext{
  createBindGroup({id,layout,entries}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"bind-group",this.device.createBindGroup({layout,entries}),0);}
  createComputePipeline({id,layout,compute}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"compute-pipeline",this.device.createComputePipeline({layout,compute}),0);}
  createRenderPipeline({id,layout,vertex,fragment,primitive}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"render-pipeline",this.device.createRenderPipeline({layout,vertex,fragment,primitive}),0);}
- createQuerySet({id,type="timestamp",count=2}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"query-set",this.device.createQuerySet({type,count}),0);}
+ createQuerySet({id,type="timestamp",count=2}){this.requireDevice();this.assertIdAvailable(id);if(type==="timestamp"&&!this.device.features.has("timestamp-query"))throw new Error("timestamp-query is not supported by this GPU adapter");return this.track(id,"query-set",this.device.createQuerySet({type,count}),0);}
  createCommandEncoder(descriptor={}){this.requireDevice();return this.device.createCommandEncoder(descriptor);}
  submit(encoder){this.requireDevice();this.queue.submit([encoder.finish()]);}
  destroyResource(id){const entry=this.resources.get(id);if(!entry)return false;entry.resource.destroy?.();this.allocatedBytes-=entry.sizeBytes;this.resources.delete(id);return true;}
  async reinitialize(){for(const id of [...this.resources.keys()])this.destroyResource(id);this.device=null;this.queue=null;this.adapter=null;this.state="uninitialized";return this.init();}
- report(){const counts={};for(const r of this.resources.values())counts[r.kind]=(counts[r.kind]||0)+1;return{state:this.state,registeredProtocolAdapters:[...this.protocolAdapters.keys()],resourceCounts:counts,allocatedBytes:this.allocatedBytes,memoryCapBytes:this.maxBytes};}
+ report(){const counts={};for(const r of this.resources.values())counts[r.kind]=(counts[r.kind]||0)+1;return{state:this.state,features:this.device?[...this.device.features]:[],registeredProtocolAdapters:[...this.protocolAdapters.keys()],resourceCounts:counts,allocatedBytes:this.allocatedBytes,memoryCapBytes:this.maxBytes};}
  destroy(){for(const id of [...this.resources.keys()])this.destroyResource(id);this.device?.destroy();this.device=null;this.queue=null;this.state="destroyed";}
 }
