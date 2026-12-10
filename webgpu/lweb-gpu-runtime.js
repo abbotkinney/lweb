@@ -21,14 +21,16 @@ export class LWebGPUContext{
   this.onStatus("LWeb GPU device ready.");return true;
  }
  requireDevice(){if(!this.device||this.state!=="ready")throw new Error("LWeb GPU device is not ready; use the CPU path.");}
+ ensureBudget(sizeBytes){if(!Number.isFinite(sizeBytes)||sizeBytes<0||this.allocatedBytes+sizeBytes>this.maxBytes)throw new RangeError("LWeb GPU resource memory cap exceeded");}
  track(id,kind,resource,sizeBytes=0){
   if(typeof id!=="string"||!id)throw new TypeError("resource id required");
   if(this.resources.has(id))throw new Error("GPU resource id already exists: "+id);
-  if(this.allocatedBytes+sizeBytes>this.maxBytes)throw new RangeError("LWeb GPU resource memory cap exceeded");
+  this.ensureBudget(sizeBytes);
   this.resources.set(id,{kind,resource,sizeBytes});this.allocatedBytes+=sizeBytes;return resource;
  }
  createBuffer({id,size,usage,mappedAtCreation=false}){
   this.requireDevice();if(!Number.isInteger(size)||size<4||size%4)throw new RangeError("GPU buffer size must be a positive multiple of four");
+  this.ensureBudget(size);
   return this.track(id,"buffer",this.device.createBuffer({size,usage,mappedAtCreation}),size);
  }
  async uploadVerifiedBytes({id,bytes,sha256,usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST}){
@@ -42,7 +44,7 @@ export class LWebGPUContext{
  }
  createTexture({id,width,height,layers=1,format="rgba8unorm",bytesPerPixel=4,usage}){
   this.requireDevice();if(![width,height,layers].every(Number.isInteger)||width<1||height<1||layers<1)throw new RangeError("invalid texture dimensions");
-  if(!Number.isInteger(bytesPerPixel)||bytesPerPixel<1||bytesPerPixel>16)throw new RangeError("bytesPerPixel must be 1..16");const estimate=width*height*layers*bytesPerPixel;return this.track(id,"texture",this.device.createTexture({size:{width,height,depthOrArrayLayers:layers},dimension:"2d",format,usage}),estimate);
+  if(!Number.isInteger(bytesPerPixel)||bytesPerPixel<1||bytesPerPixel>16)throw new RangeError("bytesPerPixel must be 1..16");const estimate=width*height*layers*bytesPerPixel;this.ensureBudget(estimate);return this.track(id,"texture",this.device.createTexture({size:{width,height,depthOrArrayLayers:layers},dimension:"2d",format,usage}),estimate);
  }
  createSampler({id,...descriptor}){this.requireDevice();return this.track(id,"sampler",this.device.createSampler(descriptor),0);}
  createShaderModule({id,code}){this.requireDevice();return this.track(id,"shader",this.device.createShaderModule({code}),0);}
