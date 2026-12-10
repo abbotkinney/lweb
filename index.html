@@ -13,6 +13,8 @@ async function start(){
  "@fragment fn fs(@builtin(position) p:vec4<f32>)->@location(0) vec4<f32>{let t=p.x/900.0;return vec4(0.035+0.07*t,0.10+0.22*t,0.16+0.18*t,1.0);}"
  ].join("\n");
  const module=runtime.createShaderModule({id:"lweb-shell-gradient-wgsl",code});
+ const compilation=await module.getCompilationInfo(),errors=compilation.messages.filter(m=>m.type==="error");
+ if(errors.length)throw new Error(errors.map(e=>e.message).join("; "));
  const pipeline=runtime.createRenderPipeline({id:"lweb-shell-gradient-pipeline",layout:"auto",vertex:{module,entryPoint:"vs"},fragment:{module,entryPoint:"fs",targets:[{format}]},primitive:{topology:"triangle-list"}});
  const encoder=runtime.createCommandEncoder(),pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),loadOp:"clear",storeOp:"store",clearValue:{r:.04,g:.08,b:.12,a:1}}]});pass.setPipeline(pipeline);pass.draw(3);pass.end();runtime.submit(encoder);
  report.textContent=JSON.stringify(runtime.report(),null,2);status.textContent="LWeb resource manager and GPU render surface active.";
