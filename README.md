@@ -1,3 +1,17 @@
-# lweb
+# LWeb
 
-A minimal optional WebGPU rendering shell is available in [`index.html`](index.html); scope and security boundaries are documented in [`docs/WEBGPU-SHELL.md`](docs/WEBGPU-SHELL.md).
+LWeb is the web-facing runtime and presentation shell for the RP13, RP-13E, VCF/Canoe, and future R-LINK adapters. It keeps each protocol's wire semantics and CPU trust gates separate while providing a shared GPU resource/device layer.
+
+## WebGPU foundation
+
+- [Architecture and WebGPU object inventory](docs/WEBGPU-ARCHITECTURE.md)
+- [Object integration map and remaining work](docs/WEBGPU-OBJECT-MAP.md)
+- [Common point/edge scene ABI v1](webgpu/SCENE-ABI-V1.md)
+- [Shared GPU resource manager](webgpu/lweb-gpu-runtime.js)
+- [LWeb shell](index.html)
+
+The resource manager provides device lifecycle, protocol-adapter registration, digest-verified uploads, bounded resource allocation, buffers, textures, samplers, shader modules, bind groups/layouts, pipelines, command submission, query-set creation, and cleanup.
+
+## Scope boundary
+
+This is the LWeb GPU foundation, not a complete unified LWeb product. RP13, RP-13E, and Canoe still have separate protocol adapters and CPU validators. Offline resource storage, full transport registration, common pipeline registry, GPU telemetry dashboards, and complete protocol integration remain future milestones.
