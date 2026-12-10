@@ -47,7 +47,7 @@ fn load_resolver(cache_dir: &Path, key_file: &Path, now: u64)
             let digest = manifest.content_id.strip_prefix("sha256:").ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "manifest CID must use SHA-256"))?;
             let content = fs::read(content_dir.join(digest))?;
             resolver.publish(manifest, content, now)
-                .map_err(|e| format!("manifest {} rejected: {e:?}", path.display()))?;
+                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("manifest {} rejected: {e:?}", path.display())))?;
         }
     }
     Ok(resolver)
