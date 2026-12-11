@@ -20,5 +20,7 @@ jobs:
         run: node --test tests/webgpu-runtime.test.mjs
       - name: Check R-LINK panel module syntax
         run: node --check integrations/rlink/lweb13-rlink-panel.mjs
-      - name: Test R-LINK panel trust and health rules
+      - name: Test R-LINK panel privacy and proxy contract
         run: node --test tests/rlink-panel.test.mjs
+      - name: Check proxy renderer shell syntax
+        run: sh -n deploy/nginx/render-rlink-proxy.sh
