@@ -63,6 +63,13 @@ test("panel uses private and public same-origin routes without embedding a beare
   assert.ok(!source.includes("RLINK_ROOM_TOKEN"));
 });
 
+test("private snapshot proxy targets the collector's operator-only endpoint", async () => {
+  const config = await readFile(new URL("../deploy/nginx/rlink-locations.conf.template", import.meta.url), "utf8");
+  const privateRoute = config.split("location = /rlink/private/api/v1/snapshot {")[1].split("}")[0];
+  const publicRoute = config.split("location = /rlink/public/api/v1/snapshot {")[1].split("}")[0];
+  assert.ok(privateRoute.includes("/api/v1/operator/snapshot"));
+  assert.ok(!publicRoute.includes("/api/v1/operator/snapshot"));
+});
 test("proxy protects detailed GET routes and injects token only server-side", async () => {
   const config = await readFile(new URL("../deploy/nginx/rlink-locations.conf.template", import.meta.url), "utf8");
   assert.ok(config.includes("auth_basic"));
