@@ -1,4 +1,19 @@
 /* LWeb GPU object/resource manager. Protocol parsing and policy stay on the CPU. */
+const TEXTURE_BPP=Object.freeze({
+ "r8unorm":1,"r8snorm":1,"r8uint":1,"r8sint":1,
+ "rg8unorm":2,"rg8snorm":2,"rg8uint":2,"rg8sint":2,
+ "rgba8unorm":4,"rgba8unorm-srgb":4,"bgra8unorm":4,"bgra8unorm-srgb":4,
+ "r16float":2,"rg16float":4,"rgba16float":8,
+ "r32float":4,"rg32float":8,"rgba32float":16
+});
+export function estimateTextureBytes({width,height,layers=1,format="rgba8unorm",bytesPerPixel=null}){
+ if(![width,height,layers].every(Number.isInteger)||width<1||height<1||layers<1)throw new RangeError("invalid texture dimensions");
+ const bpp=bytesPerPixel??TEXTURE_BPP[format];
+ if(!Number.isInteger(bpp)||bpp<1||bpp>16)throw new RangeError("unknown texture format; provide an explicit bytesPerPixel estimate");
+ const total=width*height*layers*bpp;
+ if(!Number.isSafeInteger(total))throw new RangeError("texture allocation estimate exceeds safe integer range");
+ return total;
+}
 export class LWebGPUContext{
  constructor({maxBytes=128*1024*1024,onStatus=()=>{}}={}){this.maxBytes=maxBytes;this.onStatus=onStatus;this.state="uninitialized";this.adapter=null;this.device=null;this.queue=null;this.resources=new Map();this.protocolAdapters=new Map();this.allocatedBytes=0;}
  registerProtocolAdapter(adapter){
@@ -43,9 +58,9 @@ export class LWebGPUContext{
   const buffer=this.createBuffer({id,size:padded.byteLength,usage});this.queue.writeBuffer(buffer,0,padded);
   return{buffer,sha256:hex,byteLength:data.byteLength,verified:true};
  }
- createTexture({id,width,height,layers=1,format="rgba8unorm",bytesPerPixel=4,usage}){
-  this.requireDevice();this.assertIdAvailable(id);if(![width,height,layers].every(Number.isInteger)||width<1||height<1||layers<1)throw new RangeError("invalid texture dimensions");
-  if(!Number.isInteger(bytesPerPixel)||bytesPerPixel<1||bytesPerPixel>16)throw new RangeError("bytesPerPixel must be 1..16");const estimate=width*height*layers*bytesPerPixel;this.ensureBudget(estimate);return this.track(id,"texture",this.device.createTexture({size:{width,height,depthOrArrayLayers:layers},dimension:"2d",format,usage}),estimate);
+ createTexture({id,width,height,layers=1,format="rgba8unorm",bytesPerPixel=null,usage}){
+  this.requireDevice();this.assertIdAvailable(id);const estimate=estimateTextureBytes({width,height,layers,format,bytesPerPixel});this.ensureBudget(estimate);
+  return this.track(id,"texture",this.device.createTexture({size:{width,height,depthOrArrayLayers:layers},dimension:"2d",format,usage}),estimate);
  }
  createSampler({id,...descriptor}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"sampler",this.device.createSampler(descriptor),0);}
  createShaderModule({id,code}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"shader",this.device.createShaderModule({code}),0);}
@@ -58,7 +73,13 @@ export class LWebGPUContext{
  createCommandEncoder(descriptor={}){this.requireDevice();return this.device.createCommandEncoder(descriptor);}
  submit(encoder){this.requireDevice();this.queue.submit([encoder.finish()]);}
  destroyResource(id){const entry=this.resources.get(id);if(!entry)return false;entry.resource.destroy?.();this.allocatedBytes-=entry.sizeBytes;this.resources.delete(id);return true;}
- async reinitialize(){for(const id of [...this.resources.keys()])this.destroyResource(id);this.device=null;this.queue=null;this.adapter=null;this.state="uninitialized";return this.init();}
+ async reinitialize(){
+  const previousDevice=this.device;
+  for(const id of [...this.resources.keys()])this.destroyResource(id);
+  previousDevice?.destroy();
+  this.device=null;this.queue=null;this.adapter=null;this.state="uninitialized";
+  return this.init();
+ }
  report(){const counts={};for(const r of this.resources.values())counts[r.kind]=(counts[r.kind]||0)+1;return{state:this.state,features:this.device?[...this.device.features]:[],registeredProtocolAdapters:[...this.protocolAdapters.keys()],resourceCounts:counts,allocatedBytes:this.allocatedBytes,memoryCapBytes:this.maxBytes};}
  destroy(){for(const id of [...this.resources.keys()])this.destroyResource(id);this.device?.destroy();this.device=null;this.queue=null;this.state="destroyed";}
 }
