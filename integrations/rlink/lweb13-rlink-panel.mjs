@@ -19,6 +19,12 @@ export function trustLabels(node = {}) {
   ];
 }
 
+export function classifySnapshot(snapshot = {}) {
+  if (snapshot?.schema === "rlink-public-summary/1" || snapshot?.privacy === "aggregate-only") return "aggregate-only";
+  if (Array.isArray(snapshot?.nodes) && Array.isArray(snapshot?.gateways)) return "detailed";
+  return "unknown";
+}
+
 export function summarizeSnapshot(snapshot = {}) {
   const nodes = Array.isArray(snapshot.nodes) ? snapshot.nodes : [];
   const gateways = Array.isArray(snapshot.gateways) ? snapshot.gateways : [];
@@ -90,15 +96,18 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
     this.snapshot = null;
     this.source = null;
     this.loading = false;
+    this.accessMode = "unknown";
   }
 
   connectedCallback() {
     this.renderShell();
+    this.shadowRoot.getElementById("refresh")?.addEventListener("click", () => this.refresh());
     this.refresh();
-    this.connectEvents();
   }
 
-  disconnectedCallback() {
+  disconnectedCallback() { this.closeEvents(); }
+
+  closeEvents() {
     if (this.source) this.source.close();
     this.source = null;
   }
@@ -113,6 +122,7 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
       <style>${STYLE}</style>
       <div class="panel" role="region" aria-label="Read-only R-LINK network status">
         <header><div><h2>R-LINK network observations</h2><div class="hint">Read-only · gateway-reported data · no radio controls</div></div><span id="connection" class="state off" role="status">Connecting…</span></header>
+        <div class="footer"><a href="/rlink/private/auth-check" target="_blank" rel="noopener">Unlock detailed inventory</a> · <button id="refresh" type="button">Refresh status</button></div>
         <div class="metrics" aria-live="polite">
           <div class="metric"><strong id="nodes">—</strong><span>Discovered nodes</span></div>
           <div class="metric"><strong id="observed">—</strong><span>Observed only</span></div>
@@ -137,14 +147,29 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
     if (this.loading) return;
     this.loading = true;
     try {
-      const response = await fetch(this.apiBase + "/api/v1/snapshot", {
+      const privateResponse = await fetch(this.apiBase + "/private/api/v1/snapshot", {
         method: "GET", headers: { Accept: "application/json" }, cache: "no-store",
         credentials: "same-origin",
       });
-      if (!response.ok) throw new Error("Snapshot HTTP " + response.status);
-      this.snapshot = await response.json();
+      if (privateResponse.ok) {
+        this.snapshot = await privateResponse.json();
+        this.accessMode = classifySnapshot(this.snapshot) === "detailed" ? "private" : "unknown";
+        this.renderSnapshot();
+        if (this.accessMode === "private") this.connectEvents();
+        else this.setConnection(false, "Unexpected snapshot schema");
+        return;
+      }
+      if (![401, 403].includes(privateResponse.status)) throw new Error("Private snapshot HTTP " + privateResponse.status);
+      const publicResponse = await fetch(this.apiBase + "/public/api/v1/snapshot", {
+        method: "GET", headers: { Accept: "application/json" }, cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!publicResponse.ok) throw new Error("Public summary HTTP " + publicResponse.status);
+      this.snapshot = await publicResponse.json();
+      this.accessMode = classifySnapshot(this.snapshot) === "aggregate-only" ? "public" : "unknown";
+      this.closeEvents();
       this.renderSnapshot();
-      this.setConnection(true, "Snapshot received");
+      this.setConnection(false, this.accessMode === "public" ? "Aggregate-only · private view locked" : "Unexpected public schema");
     } catch (error) {
       this.setConnection(false, "Snapshot unavailable");
       this.setText("updated", error instanceof Error ? error.message : "Snapshot unavailable");
@@ -154,11 +179,13 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
   }
 
   connectEvents() {
+    if (this.accessMode !== "private") return;
+    if (this.source) return;
     if (typeof EventSource === "undefined") {
       this.setConnection(false, "Live events unsupported");
       return;
     }
-    this.source = new EventSource(this.apiBase + "/api/v1/events", { withCredentials: true });
+    this.source = new EventSource(this.apiBase + "/private/api/v1/events");
     this.source.onopen = () => this.setConnection(true, "Live events connected");
     this.source.onerror = () => this.setConnection(false, "Reconnecting to events");
     this.source.onmessage = (message) => {
@@ -183,6 +210,20 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
 
   renderSnapshot() {
     const s = this.snapshot || {};
+    if (this.accessMode === "public" || classifySnapshot(s) === "aggregate-only") {
+      this.setText("nodes", s.observed_node_count ?? "—");
+      this.setText("observed", s.observed_node_count ?? "—");
+      this.setText("enrolled", "—");
+      this.setText("authorized", "—");
+      this.setText("gateways", (s.online_gateway_count ?? "—") + " / " + (s.gateway_count ?? "—"));
+      this.renderNodes([]);
+      this.renderGateways([]);
+      this.renderEvents([]);
+      const t1 = s.traffic_1m || {}, t5 = s.traffic_5m || {}, t60 = s.traffic_60m || {};
+      this.setText("capacity", "PUBLIC AGGREGATE ONLY · 1m " + (t1.messages ?? "—") + " msgs · 5m " + (t5.messages ?? "—") + " msgs · 60m " + (t60.messages ?? "—") + " msgs. Node identities, channels, routes and event details are not exposed.");
+      this.setText("updated", "Aggregate summary generated: " + timeLabel(s.generated_at) + " · Unlock detailed inventory for private records.");
+      return;
+    }
     const summary = summarizeSnapshot(s);
     this.setText("nodes", summary.nodeCount);
     this.setText("observed", summary.observed);
