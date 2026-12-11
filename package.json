@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs",
-    "test:rlink-panel": "node --test tests/rlink-panel.test.mjs"
+    "test:rlink-panel": "node --test tests/rlink-panel.test.mjs",
+    "test": "node --test tests/*.test.mjs"
   }
 }
