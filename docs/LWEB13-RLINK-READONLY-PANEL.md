@@ -1,50 +1,48 @@
 # LWeb13 R-LINK read-only panel
 
-The LWeb index includes a read-only R-LINK panel alongside the existing GPU
-runtime shell. The GPU runtime and RP13 data path are unchanged.
+The LWeb index includes a read-only R-LINK panel alongside the GPU runtime shell. It does not change the GPU runtime or RP13 data path.
 
-## Browser integration
+## Browser endpoints
 
-The index loads `integrations/rlink/lweb13-rlink-panel.mjs` and mounts:
+The panel uses only same-origin GET requests:
 
-```html
-<rlink-readonly-panel api-base="/rlink"></rlink-readonly-panel>
-```
+- `/rlink/private/api/v1/snapshot` — authenticated detailed inventory.
+- `/rlink/private/api/v1/events` — authenticated Server-Sent Events.
+- `/rlink/public/api/v1/snapshot` — aggregate-only public summary.
 
-The component makes only these same-origin requests:
+The collector's public `/api/v1/snapshot` response has schema `rlink-public-summary/1`; it contains aggregate counts and traffic totals only. The panel detects this schema and labels it **PUBLIC AGGREGATE ONLY**. It does not misrepresent the summary as an empty detailed network.
 
-- `GET /rlink/api/v1/snapshot`
-- `GET /rlink/api/v1/events` (Server-Sent Events)
+## Same-origin authentication and server-side token injection
 
-The R-LINK collector/API contract is implemented in [rp13e integration PR #19](https://github.com/abbotkinney/rp13e/pull/19). The `/rlink` reverse proxy must route to the R-LINK collector. This repository
-does not configure or deploy that proxy. Until it exists, the panel reports
-the collector as unavailable without affecting the LWeb shell or GPU runtime.
+The browser never receives the R-LINK room token. The deployment proxy applies HTTP Basic authentication to the private read-only routes, then injects the collector's bearer credential on the server-to-server hop.
 
-## Display and trust rules
+Files:
 
-- Gateway-reported peers are **Observed** unless a separate explicit
-  enrollment record exists and the node is not marked observed.
+- `deploy/nginx/rlink-locations.conf.template` — include inside the existing HTTPS LWeb Nginx server.
+- `deploy/nginx/render-rlink-proxy.sh` — renders the template using server environment secrets and writes a mode-0600 Nginx config.
+- `deploy/nginx/rlink-authenticated.html` — top-level browser authentication landing page.
+
+Deployment prerequisites:
+
+1. Serve LWeb over HTTPS. Do not use this Basic-auth gate over plain HTTP.
+2. Create `/etc/nginx/secrets/rlink.htpasswd` with a strong, individually managed operator credential; keep it outside the repository and readable only by the Nginx master.
+3. Set `RLINK_COLLECTOR_UPSTREAM` to a private/reachable collector host and port (for example `127.0.0.1:8787` when co-located).
+4. Inject `RLINK_ROOM_TOKEN` from the server's secret manager/environment. It must be the raw token whose SHA-256 digest is configured as `RLINK_ROOM_TOKEN_SHA256` in the collector. Never put it in HTML, JavaScript, query strings, or browser storage.
+5. Run `deploy/nginx/render-rlink-proxy.sh` as an administrator and reload Nginx only after `nginx -t` succeeds.
+6. Open `/rlink/private/auth-check` in a top-level browser tab, authenticate, return to LWeb, then press **Refresh status**. The browser's HTTP-auth cache is scoped to the same origin and realm; EventSource uses the same protected origin after authentication.
+
+The public route explicitly clears the Authorization header before forwarding. The private routes accept only GET and are the only collector paths proxied. There is no wildcard proxy and no browser route to message submission, outbox, enrollment, or radio control.
+
+This repository does not provision Nginx, credentials, TLS certificates, or the collector. Until the deployment snippet is installed and configured, the panel reports the collector as unavailable or aggregate-only. Public enrollment and privileged radio operations remain disabled.
+
+## Trust rules
+
+- Gateway-reported peers remain **Observed** unless a separate explicit enrollment record exists.
 - Missing enrollment, qualification, or authorization fields fail closed.
-- RTile, event volume, gateway presence, and transport health never confer
-  identity or authority.
-- Gateway health is **Unknown** unless both an explicit online/offline value
-  and a numeric `updated_epoch` heartbeat are present. This avoids displaying
-  a collector fallback timestamp as proof of a live gateway.
+- RTile, event volume, gateway presence, and transport health never confer identity or authority.
+- Gateway health is **Unknown** unless both an explicit online/offline value and numeric `updated_epoch` heartbeat are present.
 - Recent events display metadata only; payload previews are not rendered.
-- The component contains no POST/PUT/DELETE calls, message controls, channel
-  joins, enrollment, key management, or radio operations.
-
-## Security and deployment
-
-The current collector read endpoints do not require a browser bearer token.
-Do not place gateway/operator credentials in this page. If node inventory or
-locality is sensitive, enforce access control at the same-origin reverse proxy
-and restrict access to the LWeb host. Do not enable permissive cross-origin
-CORS as a shortcut.
-
-Public enrollment and privileged radio operations remain disabled by the
-R-LINK security-gate contract. Adding this panel does not change those gates,
-authenticate a node, or establish a production deployment.
+- No POST/PUT/DELETE, message controls, channel joins, enrollment, key management, or radio operations exist in the panel.
 
 ## Tests
 
