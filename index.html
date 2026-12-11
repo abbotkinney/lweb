@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1117"><title>LWeb · GPU runtime shell</title>
+<style>body{margin:0;background:#0d1117;color:#dce8e8;font:15px system-ui;padding:22px}main{max-width:920px;margin:auto}a{color:#75d6c2}.panel{padding:18px;background:#161f26;border:1px solid #344b56;border-radius:14px;margin:14px 0}canvas{display:block;width:100%;height:260px;background:#080d13;border:1px solid #344b56;border-radius:9px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091218;padding:12px;border-radius:8px;color:#a9e7d2}.muted{color:#9aadb4}</style></head><body><main><h1>LWeb · lightweight GPU runtime</h1><p class="muted">Central resource/device shell · protocol adapters remain separate · GPU is optional</p><section class="panel"><p id="status">Initializing LWeb resource manager…</p><canvas id="surface" width="900" height="260"></canvas><h3>Runtime object inventory</h3><pre id="report">Waiting…</pre></section><section class="panel"><h3>Architecture</h3><p><a href="./docs/WEBGPU-ARCHITECTURE.md">WebGPU architecture and object inventory</a></p><p><a href="./docs/WEBGPU-OBJECT-MAP.md">Repository integration map and remaining work</a></p><p><a href="./webgpu/SCENE-ABI-V1.md">Shared point/edge scene ABI v1</a></p></section><p class="muted">Security boundary: this shell does not enroll peers, authenticate identities, or connect to RP13, RP-13E, VCF, R-LINK, or a gateway. Those adapters must validate on the CPU before any GPU upload.</p></main>
+<script type="module">
+import {LWebGPUContext} from "./webgpu/lweb-gpu-runtime.js";
+const status=document.querySelector("#status"),report=document.querySelector("#report"),canvas=document.querySelector("#surface");
+const runtime=new LWebGPUContext({onStatus:s=>status.textContent=s});
+async function start(){
+ const ready=await runtime.init();
+ if(!ready){const c=canvas.getContext("2d");c.fillStyle="#0b121b";c.fillRect(0,0,900,260);c.fillStyle="#75d6c2";c.fillRect(28,128,844,2);report.textContent=JSON.stringify(runtime.report(),null,2);status.textContent="CPU-only fallback active. "+status.textContent;return;}
+ const context=canvas.getContext("webgpu"),format=navigator.gpu.getPreferredCanvasFormat();context.configure({device:runtime.device,format,alphaMode:"opaque"});
+ const code=[
+ "@vertex fn vs(@builtin(vertex_index) i:u32)->@builtin(position) vec4<f32>{let p=array<vec2<f32>,3>(vec2(-1.0,-1.0),vec2(3.0,-1.0),vec2(-1.0,3.0));return vec4(p[i],0,1);}",
+ "@fragment fn fs(@builtin(position) p:vec4<f32>)->@location(0) vec4<f32>{let t=p.x/900.0;return vec4(0.035+0.07*t,0.10+0.22*t,0.16+0.18*t,1.0);}"
+ ].join("\n");
+ const module=runtime.createShaderModule({id:"lweb-shell-gradient-wgsl",code});
+ const compilation=await module.getCompilationInfo(),errors=compilation.messages.filter(m=>m.type==="error");
+ if(errors.length)throw new Error(errors.map(e=>e.message).join("; "));
+ const pipeline=runtime.createRenderPipeline({id:"lweb-shell-gradient-pipeline",layout:"auto",vertex:{module,entryPoint:"vs"},fragment:{module,entryPoint:"fs",targets:[{format}]},primitive:{topology:"triangle-list"}});
+ const encoder=runtime.createCommandEncoder(),pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),loadOp:"clear",storeOp:"store",clearValue:{r:.04,g:.08,b:.12,a:1}}]});pass.setPipeline(pipeline);pass.draw(3);pass.end();runtime.submit(encoder);
+ report.textContent=JSON.stringify(runtime.report(),null,2);status.textContent="LWeb resource manager and GPU render surface active.";
+}
+start().catch(e=>{status.textContent="WebGPU initialization failed: "+e.message;const c=canvas.getContext("2d");c.fillStyle="#0b121b";c.fillRect(0,0,900,260);});
+</script></body></html>
