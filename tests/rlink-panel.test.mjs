@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { summarizeSnapshot, trustLabels } from "../integrations/rlink/lweb13-rlink-panel.mjs";
+import { summarizeSnapshot, trustLabels, classifySnapshot } from "../integrations/rlink/lweb13-rlink-panel.mjs";
 
 test("gateway-reported nodes remain observations, never enrolled or authorized", () => {
   const labels = trustLabels({ node_id: "n1", discovery_state: "observed", enrolled: false, qualified: false, authorized: false });
@@ -45,4 +45,36 @@ test("the existing LWeb index mounts the read-only R-LINK panel", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(html.includes('<rlink-readonly-panel api-base="/rlink"></rlink-readonly-panel>'));
   assert.ok(html.includes('import "./integrations/rlink/lweb13-rlink-panel.mjs"'));
+});
+
+test("public collector summary is classified as aggregate-only, never an empty inventory", () => {
+  const summary = {schema:"rlink-public-summary/1",privacy:"aggregate-only",gateway_count:4,online_gateway_count:2,observed_node_count:17,traffic_1m:{messages:8,bytes:90}};
+  assert.equal(classifySnapshot(summary),"aggregate-only");
+  assert.equal(classifySnapshot({nodes:[],gateways:[],recent_events:[]}),"detailed");
+  assert.equal(classifySnapshot({}),"unknown");
+});
+
+test("panel uses private and public same-origin routes without embedding a bearer token", async () => {
+  const source = await readFile(new URL("../integrations/rlink/lweb13-rlink-panel.mjs", import.meta.url), "utf8");
+  assert.ok(source.includes("/private/api/v1/snapshot"));
+  assert.ok(source.includes("/public/api/v1/snapshot"));
+  assert.ok(source.includes("/private/api/v1/events"));
+  assert.ok(!source.includes("Authorization"));
+  assert.ok(!source.includes("RLINK_ROOM_TOKEN"));
+});
+
+test("proxy protects detailed GET routes and injects token only server-side", async () => {
+  const config = await readFile(new URL("../deploy/nginx/rlink-locations.conf.template", import.meta.url), "utf8");
+  assert.ok(config.includes("auth_basic"));
+  assert.ok(config.includes('proxy_set_header Authorization "Bearer ${RLINK_ROOM_TOKEN}"'));
+  assert.ok(config.includes('proxy_set_header Authorization ""'));
+  assert.ok(config.includes("limit_except GET"));
+  assert.ok(!config.includes("location /rlink/ {"));
+});
+
+test("proxy renderer uses selective envsubst and restrictive output permissions", async () => {
+  const script = await readFile(new URL("../deploy/nginx/render-rlink-proxy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes("envsubst '${RLINK_COLLECTOR_UPSTREAM} ${RLINK_ROOM_TOKEN}'"));
+  assert.ok(script.includes("chmod 0600"));
+  assert.ok(script.includes("nginx -t"));
 });
