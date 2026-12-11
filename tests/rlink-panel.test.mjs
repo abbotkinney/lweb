@@ -65,8 +65,11 @@ test("panel uses private and public same-origin routes without embedding a beare
 
 test("private snapshot proxy targets the collector's operator-only endpoint", async () => {
   const config = await readFile(new URL("../deploy/nginx/rlink-locations.conf.template", import.meta.url), "utf8");
-  const privateRoute = config.split("location = /rlink/private/api/v1/snapshot {")[1].split("}")[0];
-  const publicRoute = config.split("location = /rlink/public/api/v1/snapshot {")[1].split("}")[0];
+  const privateStart = config.indexOf("location = /rlink/private/api/v1/snapshot {");
+  const eventsStart = config.indexOf("location = /rlink/private/api/v1/events {");
+  const publicStart = config.indexOf("location = /rlink/public/api/v1/snapshot {");
+  const privateRoute = config.slice(privateStart, eventsStart);
+  const publicRoute = config.slice(publicStart, privateStart);
   assert.ok(privateRoute.includes("/api/v1/operator/snapshot"));
   assert.ok(!publicRoute.includes("/api/v1/operator/snapshot"));
 });
