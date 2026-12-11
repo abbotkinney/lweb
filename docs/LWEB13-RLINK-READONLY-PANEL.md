@@ -26,7 +26,7 @@ Deployment prerequisites:
 
 1. Serve LWeb over HTTPS. Do not use this Basic-auth gate over plain HTTP.
 2. Create `/etc/nginx/secrets/rlink.htpasswd` with a strong, individually managed operator credential; keep it outside the repository and readable only by the Nginx master.
-3. Set `RLINK_COLLECTOR_UPSTREAM` to a private/reachable collector host and port (for example `127.0.0.1:8787` when co-located).
+3. Set `RLINK_COLLECTOR_UPSTREAM` to `127.0.0.1:8787` or `localhost:8787`. The template uses plain HTTP only over loopback; for a remote collector, first establish a local TLS/SSH/VPN tunnel and point Nginx at its loopback endpoint. Do not send the bearer token over a remote plaintext HTTP hop.
 4. Inject `RLINK_ROOM_TOKEN` from the server's secret manager/environment. It must be the raw token whose SHA-256 digest is configured as `RLINK_ROOM_TOKEN_SHA256` in the collector. Never put it in HTML, JavaScript, query strings, or browser storage.
 5. Run `deploy/nginx/render-rlink-proxy.sh` as an administrator and reload Nginx only after `nginx -t` succeeds.
 6. Open `/rlink/private/auth-check` in a top-level browser tab, authenticate, return to LWeb, then press **Refresh status**. The browser's HTTP-auth cache is scoped to the same origin and realm; EventSource uses the same protected origin after authentication.
