@@ -39,3 +39,11 @@ test("malformed snapshot shapes produce safe empty summary", () => {
   assert.equal(summary.gatewayCount, 0);
   assert.equal(summary.eventCount, 0);
 });
+
+import { readFile } from "node:fs/promises";
+
+test("the existing LWeb index mounts the read-only R-LINK panel", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<rlink-readonly-panel api-base="\\/rlink"><\\/rlink-readonly-panel>/);
+  assert.match(html, /import "\.\/integrations\/rlink\/lweb13-rlink-panel\.mjs"/);
+});
