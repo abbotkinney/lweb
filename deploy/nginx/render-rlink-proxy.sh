@@ -5,7 +5,8 @@ set -eu
 : "${RLINK_ROOM_TOKEN:?Set RLINK_ROOM_TOKEN in the server secret environment}"
 
 case "$RLINK_COLLECTOR_UPSTREAM" in
-  *[!A-Za-z0-9.:-]*|'') echo "Invalid RLINK_COLLECTOR_UPSTREAM" >&2; exit 2 ;;
+  localhost:*|127.0.0.1:*) ;;
+  *) echo "RLINK_COLLECTOR_UPSTREAM must be loopback; use a local TLS/SSH/VPN tunnel for remote collectors" >&2; exit 2 ;;
 esac
 case "$RLINK_ROOM_TOKEN" in
   *'
