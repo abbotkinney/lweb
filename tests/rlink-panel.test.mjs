@@ -82,6 +82,12 @@ test("proxy protects detailed GET routes and injects token only server-side", as
   assert.ok(!config.includes("location /rlink/ {"));
 });
 
+test("proxy renderer refuses remote plaintext collector upstreams", async () => {
+  const script = await readFile(new URL("../deploy/nginx/render-rlink-proxy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes("localhost:*|127.0.0.1:*"));
+  assert.ok(script.includes("must be loopback"));
+  assert.ok(script.includes("local TLS/SSH/VPN tunnel"));
+});
 test("proxy renderer uses selective envsubst and restrictive output permissions", async () => {
   const script = await readFile(new URL("../deploy/nginx/render-rlink-proxy.sh", import.meta.url), "utf8");
   assert.ok(script.includes("envsubst '${RLINK_COLLECTOR_UPSTREAM} ${RLINK_ROOM_TOKEN}'"));
