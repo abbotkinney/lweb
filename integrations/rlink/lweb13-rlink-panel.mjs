@@ -25,6 +25,13 @@ export function classifySnapshot(snapshot = {}) {
   return "unknown";
 }
 
+export function trustedViewMode(snapshot, requestedMode) {
+  const kind = classifySnapshot(snapshot);
+  if (requestedMode === "private" && kind === "detailed") return "private";
+  if (requestedMode === "public" && kind === "aggregate-only") return "public";
+  return "unknown";
+}
+
 export function summarizeSnapshot(snapshot = {}) {
   const nodes = Array.isArray(snapshot.nodes) ? snapshot.nodes : [];
   const gateways = Array.isArray(snapshot.gateways) ? snapshot.gateways : [];
@@ -143,6 +150,15 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
     if (node) node.textContent = value == null ? "—" : String(value);
   }
 
+  clearSnapshot(message = "No trusted snapshot loaded.") {
+    for (const id of ["nodes", "observed", "enrolled", "authorized", "gateways"]) this.setText(id, "—");
+    this.renderNodes([]);
+    this.renderGateways([]);
+    this.renderEvents([]);
+    this.setText("capacity", "No trusted R-LINK snapshot is currently available.");
+    this.setText("updated", message);
+  }
+
   async refresh() {
     if (this.loading) return;
     this.loading = true;
@@ -153,10 +169,16 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
       });
       if (privateResponse.ok) {
         this.snapshot = await privateResponse.json();
-        this.accessMode = classifySnapshot(this.snapshot) === "detailed" ? "private" : "unknown";
+        this.accessMode = trustedViewMode(this.snapshot, "private");
+        if (this.accessMode !== "private") {
+          this.snapshot = null;
+          this.closeEvents();
+          this.clearSnapshot("Private snapshot schema rejected");
+          this.setConnection(false, "Unexpected private snapshot schema");
+          return;
+        }
         this.renderSnapshot();
-        if (this.accessMode === "private") this.connectEvents();
-        else this.setConnection(false, "Unexpected snapshot schema");
+        this.connectEvents();
         return;
       }
       if (![401, 403].includes(privateResponse.status)) throw new Error("Private snapshot HTTP " + privateResponse.status);
@@ -166,13 +188,22 @@ export class RLinkReadonlyPanel extends HTMLElementBase {
       });
       if (!publicResponse.ok) throw new Error("Public summary HTTP " + publicResponse.status);
       this.snapshot = await publicResponse.json();
-      this.accessMode = classifySnapshot(this.snapshot) === "aggregate-only" ? "public" : "unknown";
+      this.accessMode = trustedViewMode(this.snapshot, "public");
       this.closeEvents();
+      if (this.accessMode !== "public") {
+        this.snapshot = null;
+        this.clearSnapshot("Public snapshot schema rejected");
+        this.setConnection(false, "Unexpected public snapshot schema");
+        return;
+      }
       this.renderSnapshot();
-      this.setConnection(false, this.accessMode === "public" ? "Aggregate-only · private view locked" : "Unexpected public schema");
+      this.setConnection(false, "Aggregate-only · private view locked");
     } catch (error) {
+      this.snapshot = null;
+      this.accessMode = "unknown";
+      this.closeEvents();
+      this.clearSnapshot(error instanceof Error ? error.message : "Snapshot unavailable");
       this.setConnection(false, "Snapshot unavailable");
-      this.setText("updated", error instanceof Error ? error.message : "Snapshot unavailable");
     } finally {
       this.loading = false;
     }
