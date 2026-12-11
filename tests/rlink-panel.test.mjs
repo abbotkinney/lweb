@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { summarizeSnapshot, trustLabels, classifySnapshot } from "../integrations/rlink/lweb13-rlink-panel.mjs";
+import { summarizeSnapshot, trustLabels, classifySnapshot, trustedViewMode } from "../integrations/rlink/lweb13-rlink-panel.mjs";
 
 test("gateway-reported nodes remain observations, never enrolled or authorized", () => {
   const labels = trustLabels({ node_id: "n1", discovery_state: "observed", enrolled: false, qualified: false, authorized: false });
@@ -77,4 +77,14 @@ test("proxy renderer uses selective envsubst and restrictive output permissions"
   assert.ok(script.includes("envsubst '${RLINK_COLLECTOR_UPSTREAM} ${RLINK_ROOM_TOKEN}'"));
   assert.ok(script.includes("chmod 0600"));
   assert.ok(script.includes("nginx -t"));
+});
+
+test("snapshot mode fails closed when endpoint returns the wrong privacy schema", () => {
+  const detailed = { nodes: [{ node_id: "private-node" }], gateways: [] };
+  const aggregate = { schema: "rlink-public-summary/1", privacy: "aggregate-only", observed_node_count: 4 };
+  assert.equal(trustedViewMode(detailed, "private"), "private");
+  assert.equal(trustedViewMode(aggregate, "public"), "public");
+  assert.equal(trustedViewMode(detailed, "public"), "unknown");
+  assert.equal(trustedViewMode(aggregate, "private"), "unknown");
+  assert.equal(trustedViewMode({ nodes: "unexpected" }, "public"), "unknown");
 });
