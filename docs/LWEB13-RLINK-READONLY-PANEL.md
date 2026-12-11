@@ -6,7 +6,7 @@ The LWeb index includes a read-only R-LINK panel alongside the GPU runtime shell
 
 The panel uses only same-origin GET requests:
 
-- `/rlink/private/api/v1/snapshot` — authenticated detailed inventory.
+- `/rlink/private/api/v1/snapshot` — authenticated detailed inventory, proxied upstream to `/api/v1/operator/snapshot`.
 - `/rlink/private/api/v1/events` — authenticated Server-Sent Events.
 - `/rlink/public/api/v1/snapshot` — aggregate-only public summary.
 
