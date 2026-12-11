@@ -1,0 +1,48 @@
+name: RP-13 reference conformance
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rp13-reference:
+    name: Frozen RP-13 Python baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record and verify frozen baseline hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          VECTOR="references/rp13/vectors.json"
+          ACTUAL_GIT="$(git hash-object "$VECTOR")"
+          ACTUAL_SHA256="$(sha256sum "$VECTOR" | awk '{print $1}')"
+          echo "git_blob_sha1=$ACTUAL_GIT" | tee baseline-hashes.txt
+          echo "sha256=$ACTUAL_SHA256" | tee -a baseline-hashes.txt
+          echo "rp13_source_commit=92317237f2e5001020869c1d51687467c35efcbb" | tee -a baseline-hashes.txt
+          echo "rp13e_source_commit=68089d66915dcc9d93f1b713555709d9eacba6ef" | tee -a baseline-hashes.txt
+          EXPECTED_GIT="2b756bba29911c51ef6c8e974f3d4ad7111d45c6"
+          EXPECTED_SHA256="01c4043dd0170f6935dd7d7864497871210b8e2523dd00b64782ff6b899695cc"
+          if [[ "$ACTUAL_GIT" != "$EXPECTED_GIT" || "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
+            echo "::error::Frozen RP-13 vector corpus changed; update BASELINE.json and CHANGELOG only through reviewed compatibility procedure."
+            exit 1
+          fi
+      - name: Run reference conformance tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd references/rp13
+          python -m unittest -v test_conformance
+          python -m unittest discover -s tests -v
+      - name: Upload baseline identity
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rp13-frozen-baseline
+          path: baseline-hashes.txt
+          if-no-files-found: warn

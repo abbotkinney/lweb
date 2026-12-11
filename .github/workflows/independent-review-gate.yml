@@ -1,0 +1,93 @@
+name: Independent review gate
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  independent-review:
+    name: Independent non-author approval (exact head)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a current-head approval from a non-author human account
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            let pr = context.payload.pull_request;
+
+            if (!pr && context.eventName === "push") {
+              const branch = context.ref.replace(/^refs\/heads\//, "");
+              const openPRs = await github.rest.pulls.list({
+                owner, repo, state: "open", head: owner + ":" + branch, per_page: 100
+              });
+              pr = openPRs.data[0];
+              if (!pr) {
+                core.info("No open pull request for pushed branch " + branch + "; review gate not applicable.");
+                return;
+              }
+            }
+
+            if (!pr) {
+              core.setFailed("No pull request could be resolved for this event.");
+              return;
+            }
+
+            const pull_number = pr.number;
+            const headSha = pr.head.sha;
+            const author = pr.user.login;
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number, per_page: 100
+            });
+
+            // Only the latest submitted review from each account determines
+            // that account's current disposition.
+            const latestByReviewer = new Map();
+            for (const review of reviews) {
+              if (!review.user?.login || !review.submitted_at) continue;
+              const previous = latestByReviewer.get(review.user.login);
+              if (!previous || review.submitted_at > previous.submitted_at) {
+                latestByReviewer.set(review.user.login, review);
+              }
+            }
+
+            const valid = [...latestByReviewer.values()].filter(review => {
+              const body = review.body || "";
+              return review.state === "APPROVED"
+                && review.commit_id === headSha
+                && review.user.login !== author
+                && review.user.type === "User"
+                && new RegExp("Reviewed head SHA:\\s*" + headSha).test(body)
+                && /Reviewer confirms they did not implement:\s*YES/i.test(body)
+                && /Reviewer provider\/tool:\s*\S+/i.test(body)
+                && /Tests run:\s*\S+/i.test(body)
+                && /Tests not run:\s*\S+/i.test(body)
+                && /Provider\/session identity limitation disclosed:\s*YES/i.test(body);
+            });
+
+            if (valid.length === 0) {
+              core.setFailed(
+                "No qualifying approval found for current head " + headSha +
+                ". Need the latest APPROVED review from a non-author human GitHub account, " +
+                "submitted on this exact commit, with the required review metadata. " +
+                "A review of an older SHA, an issue comment, or a bot review does not qualify."
+              );
+              return;
+            }
+
+            core.info(
+              "Qualifying exact-head approval by " +
+              valid.map(review => review.user.login).join(", ") +
+              " for " + headSha
+            );

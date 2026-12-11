@@ -1,0 +1,15 @@
+{
+  "schema": "lweb-frozen-compatibility-baseline-v1",
+  "status": "INITIAL_BASELINE_CI_VERIFIED",
+  "created_for": "foundation/three-agent-governance-v0.1",
+  "baseline_definition": "Vendored RP-13 Python reference, vectors, tests, and documented receiver state transitions. Canonical RP-13 vector corpus hash is the previous-baseline identifier in CHANGELOG entries.",
+  "hash_algorithm": "Git blob object SHA-1 identifies exact checked-in bytes; SHA-256 independently fingerprints the canonical vector corpus.",
+  "rp13_source": {"repository": "https://github.com/abbotkinney/RP13", "source_ref": "proposal/lweb-resource-tables-v0.2", "source_commit": "92317237f2e5001020869c1d51687467c35efcbb"},
+  "rp13e_source": {"repository": "https://github.com/abbotkinney/rp13e", "source_ref": "main", "source_commit": "68089d66915dcc9d93f1b713555709d9eacba6ef"},
+  "canonical_vector_corpus": {"path": "references/rp13/vectors.json", "git_blob_sha1": "2b756bba29911c51ef6c8e974f3d4ad7111d45c6", "sha256": "01c4043dd0170f6935dd7d7864497871210b8e2523dd00b64782ff6b899695cc"},
+  "rp13e_profile_vectors": {"path": "references/rp13e/vectors/vectors_anycast_0x22.json", "git_blob_sha1": "eff62341ce94f3af68a586be4662de7ed1efdd40"},
+  "reference_implementation": ["references/rp13/rp13_codec.py", "references/rp13/rp13_state_engine.py", "references/rp13/dispatch_engine.py", "references/rp13/rp13_receiver.py", "references/rp13/atom_dictionary.py", "references/rp13/rp13_dump.py"],
+  "tests": ["references/rp13/test_conformance.py", "references/rp13/tests/"],
+  "verification": {"workflow": "RP-13 reference conformance", "run_id": 48384861862, "commit": "fd806d3808449e7bb471ce82f19c7653b3807ecd", "python": "3.12.16", "command_1": "python -m unittest -v test_conformance", "command_1_result": "17 passed", "command_2": "python -m unittest discover -s tests -v", "command_2_result": "22 passed", "total": "39 passed; 0 failed; 0 skipped", "status": "SUCCESS"},
+  "rules": ["Never change a baseline vector to make an implementation pass.", "A failing baseline is BASELINE FAILURE, not silently repaired.", "Run exact baseline before compatibility changes.", "Every compatibility CHANGELOG entry records previous and new frozen-baseline hashes.", "Hash changes require reviewed intentional behavior change or approved upstream snapshot refresh."]
+}
