@@ -16,7 +16,7 @@ The component makes only these same-origin requests:
 - `GET /rlink/api/v1/snapshot`
 - `GET /rlink/api/v1/events` (Server-Sent Events)
 
-The `/rlink` reverse proxy must route to the R-LINK collector. This repository
+The R-LINK collector/API contract is implemented in [rp13e integration PR #19](https://github.com/abbotkinney/rp13e/pull/19). The `/rlink` reverse proxy must route to the R-LINK collector. This repository
 does not configure or deploy that proxy. Until it exists, the panel reports
 the collector as unavailable without affecting the LWeb shell or GPU runtime.
 
