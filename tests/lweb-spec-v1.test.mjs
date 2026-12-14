@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import {
   LWebSpecError,
   canonicalAnchorsBytes,
-  canonicalStatesBytes,\n  crc32Ieee,
+  canonicalStatesBytes,
+  crc32Ieee,
   decodeWireFragment,
   encodeWireFragment,
   resolveCanoeRoute,
