@@ -11,16 +11,16 @@ import zlib
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-_UINT = re.compile(r"(?:0|[1-9][0-9]*)\\Z")
-_HASH = re.compile(r"[0-9a-f]{8}\\Z")
-_ALIAS = re.compile(r"@([a-z0-9-]+)(/.*)?\\Z")
-_URI = re.compile(r"lweb://([0-9a-f]{8})(.*)\\Z")
-_ANCHOR = re.compile(r"/a/(0|[1-9][0-9]*)\\Z")
-_STATE = re.compile(r"/a/(0|[1-9][0-9]*)/s/(0|[1-9][0-9]*)\\Z")
-_GATEWAY = re.compile(r"/g/(0|[1-9][0-9]*)\\Z")
-_ALIAS_ANCHOR = re.compile(r"/a(0|[1-9][0-9]*)(?::s(0|[1-9][0-9]*))?\\Z")
-_ALIAS_GATEWAY = re.compile(r"/g(0|[1-9][0-9]*)\\Z")
-_B64URL_26 = re.compile(r"[A-Za-z0-9_-]{26}\\Z")
+_UINT = re.compile(r"(?:0|[1-9][0-9]*)\Z")
+_HASH = re.compile(r"[0-9a-f]{8}\Z")
+_ALIAS = re.compile(r"@([a-z0-9-]+)(/.*)?\Z")
+_URI = re.compile(r"lweb://([0-9a-f]{8})(.*)\Z")
+_ANCHOR = re.compile(r"/a/(0|[1-9][0-9]*)\Z")
+_STATE = re.compile(r"/a/(0|[1-9][0-9]*)/s/(0|[1-9][0-9]*)\Z")
+_GATEWAY = re.compile(r"/g/(0|[1-9][0-9]*)\Z")
+_ALIAS_ANCHOR = re.compile(r"/a(0|[1-9][0-9]*)(?::s(0|[1-9][0-9]*))?\Z")
+_ALIAS_GATEWAY = re.compile(r"/g(0|[1-9][0-9]*)\Z")
+_B64URL_26 = re.compile(r"[A-Za-z0-9_-]{26}\Z")
 
 
 class LWebSpecError(ValueError):
