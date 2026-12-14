@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   LWebSpecError,
   canonicalAnchorsBytes,
-  canonicalStatesBytes,
+  canonicalStatesBytes,\n  crc32Ieee,
   decodeWireFragment,
   encodeWireFragment,
   resolveCanoeRoute,
@@ -33,7 +33,7 @@ test("state bytes match the literal shared fixture before CRC", () => {
   const expected = new TextEncoder().encode(c.states_utf8);
   assert.deepEqual(actual, expected);
   assert.equal(actual.length, c.states_byte_length);
-  assert.equal(createHash("crc32").update(actual).digest("hex"), c.states_crc32_ieee);
+  assert.equal(crc32Ieee(actual).toString(16).padStart(8, "0"), c.states_crc32_ieee);
 });
 
 test("anchor input order is normalized by numeric ID", () => {
