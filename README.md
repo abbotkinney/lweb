@@ -21,3 +21,14 @@ The resource manager provides device lifecycle, protocol-adapter registration, d
 This is the LWeb GPU foundation, not a complete unified LWeb product. RP13, RP-13E, and Canoe still have separate protocol adapters and CPU validators. Offline resource storage, full transport registration, common pipeline registry, GPU telemetry dashboards, and complete protocol integration remain future milestones.
 
 LSI-1 is a proposed service-interface specification; its parser, directory, dispatcher, adapters, and conformance suite are implementation work and are not claimed to exist yet.
+
+## LWeb v1 addressing and cartridge conformance
+
+- [LWeb Addressing and Cartridge Specification v1](docs/lweb-spec-v1.md)
+- [Shared canonical UTF-8 fixture and address/wire vectors](fixtures/lweb-spec-v1.json)
+- Python reference implementation: `lweb_spec_v1.py`
+- JavaScript reference implementation: `src/lweb-spec-v1.js`
+
+Run the JavaScript suites with `npm test`. The LWeb v1 CI workflow also runs
+the Python conformance suite and the existing WebGPU runtime regression suite.
+
