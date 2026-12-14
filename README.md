@@ -2,11 +2,15 @@
 
 LWeb is the web-facing runtime and presentation shell for the RP13, RP-13E, VCF/Canoe, and future R-LINK adapters. It keeps each protocol's wire semantics and CPU trust gates separate while providing a shared GPU resource/device layer.
 
-## WebGPU foundation
+## Architecture specifications
 
+- [LSI-1 Service Interface](docs/LSI-1-SERVICE-INTERFACE.md) — native service descriptors, discovery/reflection, RPC lifecycle, streaming, adapters, authorization boundaries, and execution receipts.
 - [Architecture and WebGPU object inventory](docs/WEBGPU-ARCHITECTURE.md)
 - [Object integration map and remaining work](docs/WEBGPU-OBJECT-MAP.md)
 - [Common point/edge scene ABI v1](webgpu/SCENE-ABI-V1.md)
+
+## WebGPU foundation
+
 - [Shared GPU resource manager](webgpu/lweb-gpu-runtime.js)
 - [LWeb shell](index.html)
 
@@ -15,3 +19,5 @@ The resource manager provides device lifecycle, protocol-adapter registration, d
 ## Scope boundary
 
 This is the LWeb GPU foundation, not a complete unified LWeb product. RP13, RP-13E, and Canoe still have separate protocol adapters and CPU validators. Offline resource storage, full transport registration, common pipeline registry, GPU telemetry dashboards, and complete protocol integration remain future milestones.
+
+LSI-1 is a proposed service-interface specification; its parser, directory, dispatcher, adapters, and conformance suite are implementation work and are not claimed to exist yet.
