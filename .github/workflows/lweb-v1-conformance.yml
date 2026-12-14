@@ -19,6 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Existing WebGPU runtime regression tests
+        run: node --test tests/webgpu-runtime.test.mjs
       - name: Python conformance
         run: python3 -m unittest discover -s tests -p 'test_lweb_spec_v1.py' -v
       - name: JavaScript conformance
