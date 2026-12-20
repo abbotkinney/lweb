@@ -162,6 +162,12 @@ class LWebPeerService:
                     "expires_at": manifest.expires_at.isoformat() if manifest.expires_at else None,
                     "publisher": manifest.publisher},
                 "data": base64.b64encode(result.data).decode("ascii")}
-            self._send(response, incoming.peer)
+            try:
+                self._send(response, incoming.peer)
+            except MessageTooLarge:
+                self._send({
+                    "service_version": 1, "kind": "resource_error",
+                    "request_id": request_id, "reason": "TRANSPORT_MESSAGE_LIMIT"
+                }, incoming.peer)
             return True
         raise ProtocolMessageError(f"unsupported service operation: {kind!r}")
