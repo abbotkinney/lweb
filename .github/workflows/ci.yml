@@ -11,8 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: abbotkinney/RP13
+          ref: 39ba6022d2b3f61f38da4111a492ba27561cebeb
+          path: rp13
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest
+      - name: Run LWeb and canonical RP-13 integration tests
+        env:
+          RP13_SOURCE: ${{ github.workspace }}/rp13
+        run: python -m pytest
