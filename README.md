@@ -9,7 +9,7 @@ LWeb is not a replacement for the Internet, DNS, IP, HTTP, or routing. It is an 
 | Area | Status |
 |---|---|
 | Resource Resolution v0.1 | Experimental specification imported from RP-13 |
-| Python local resolver | Initial reference implementation in this branch |\n| Simulated + UDP transports | Experimental byte-preserving adapters; software tests added |
+| Python local resolver | Initial reference implementation in this branch |\n| Simulated + UDP transports | Experimental byte-preserving adapters; software tests added |\n| Peer discovery + small-resource handoff | Experimental simulated service; bounded single-message transfer |
 | LAN peer adapter / gateway | Not implemented |
 | RP-13 / RP-13E adapters | Boundaries documented; no new wire or security behavior |
 | Embedded C / JavaScript runtimes | Planned |
@@ -32,7 +32,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-The resolver remains local-only. The experimental transport layer now includes an in-memory simulated link and an IPv4 UDP datagram adapter; neither enables peer discovery, gateway resolution, RP-13/RP-13E parsing, or radio I/O. See [Transport Adapter Contract v0.1](docs/TRANSPORT_ADAPTER_V0_1.md).
+The resolver remains local-first. The experimental transport layer includes an in-memory simulated link and an IPv4 UDP datagram adapter. An experimental peer service adds capability discovery and bounded small-resource handoff over those transports. These services do not parse RP-13/RP-13E frames, authenticate peers, provide bulk streaming, or enable radio I/O. See [Transport Adapter Contract v0.1](docs/TRANSPORT_ADAPTER_V0_1.md) and [Discovery and Handoff v0.1](docs/DISCOVERY_AND_HANDOFF_V0_1.md).
 
 Run the example after installation:
 
