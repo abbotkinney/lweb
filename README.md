@@ -9,7 +9,9 @@ LWeb is not a replacement for the Internet, DNS, IP, HTTP, or routing. It is an 
 | Area | Status |
 |---|---|
 | Resource Resolution v0.1 | Experimental specification imported from RP-13 |
-| Python local resolver | Initial reference implementation in this branch |\n| Simulated + UDP transports | Experimental byte-preserving adapters; software tests added |\n| Peer discovery + small-resource handoff | Experimental simulated service; bounded single-message transfer |
+| Python local resolver | Initial reference implementation in this branch |
+| Simulated + UDP transports | Experimental byte-preserving adapters; software tests added |
+| Peer discovery + small-resource handoff | Experimental simulated service; bounded single-message transfer |
 | LAN peer adapter / gateway | Not implemented |
 | RP-13 / RP-13E adapters | Boundaries documented; no new wire or security behavior |
 | Embedded C / JavaScript runtimes | Planned |
@@ -48,6 +50,9 @@ python examples/local_demo.py
 4. Network discovery and gateway access are opt-in policy decisions.
 5. RP-13 v1 frame and opcode semantics are not changed by LWeb.
 6. RP-13E owns its security envelope and authority rules.
-7. Proposed binary indexes are not formats until separately specified and tested.\n8. A resource has one identity regardless of transport; adapters do not redefine resource or protocol semantics.\n9. Discovery and route selection are LWeb responsibilities; authorization remains with the applicable security/profile authority.\n10. Large resources use an appropriate high-capacity path rather than being forced through constrained radio links.
+7. Proposed binary indexes are not formats until separately specified and tested.
+8. A resource has one identity regardless of transport; adapters do not redefine resource or protocol semantics.
+9. Discovery and route selection are LWeb responsibilities; authorization remains with the applicable security/profile authority.
+10. Large resources use an appropriate high-capacity path rather than being forced through constrained radio links.
 
 Work in feature branches. Preserve protocol repositories and frozen RFCs. Do not merge experimental changes into canonical protocol branches without review and conformance evidence.
