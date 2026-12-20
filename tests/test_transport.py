@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import socket
-import threading
-
 import pytest
 
 from lweb.transport import (
     MessageTooLarge,
     TransportClosed,
+    TransportError,
     UDPTransport,
     simulated_pair,
 )
@@ -42,7 +40,7 @@ def test_simulated_transport_enforces_payload_limit():
 
 def test_simulated_transport_rejects_unknown_peer():
     left, right = simulated_pair()
-    with pytest.raises(Exception):
+    with pytest.raises(TransportError):
         left.send(b"x", peer="somewhere-else")
     left.close()
     right.close()
