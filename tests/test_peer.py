@@ -3,7 +3,7 @@ import threading
 import pytest
 from lweb.identity import content_id
 from lweb.resolver import LocalResolver, Manifest, ResolveStatus
-from lweb.transport import MessageTooLarge, simulated_pair
+from lweb.transport import simulated_pair
 from lweb.peer import LWebPeerService, PeerTimeout, ProtocolMessageError, RemoteResourceUnavailable
 
 def _serve_once(service):
@@ -67,7 +67,7 @@ def test_resource_handoff_fails_closed_when_response_exceeds_transport_limit():
     requester = LWebPeerService("requester", left, LocalResolver(), max_resource_bytes=512)
     publisher = LWebPeerService("publisher", right, source, max_resource_bytes=512)
     thread = _serve_once(publisher)
-    with pytest.raises(MessageTooLarge):
+    with pytest.raises(RemoteResourceUnavailable):
         requester.fetch_resource("lweb://venice/demo", "publisher")
     thread.join(timeout=1)
     left.close(); right.close()
