@@ -59,7 +59,7 @@ def test_discovery_timeout_is_typed():
     left.close(); right.close()
 
 def test_resource_handoff_fails_closed_when_response_exceeds_transport_limit():
-    left, right = simulated_pair("requester", "publisher", max_payload=120)
+    left, right = simulated_pair("requester", "publisher", max_payload=180)
     source = LocalResolver()
     payload = b"resource" * 20
     cid = source.put_object(payload)
