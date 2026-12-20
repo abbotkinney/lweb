@@ -9,7 +9,7 @@ LWeb is not a replacement for the Internet, DNS, IP, HTTP, or routing. It is an 
 | Area | Status |
 |---|---|
 | Resource Resolution v0.1 | Experimental specification imported from RP-13 |
-| Python local resolver | Initial reference implementation in this branch |
+| Python local resolver | Initial reference implementation in this branch |\n| Simulated + UDP transports | Experimental byte-preserving adapters; software tests added |
 | LAN peer adapter / gateway | Not implemented |
 | RP-13 / RP-13E adapters | Boundaries documented; no new wire or security behavior |
 | Embedded C / JavaScript runtimes | Planned |
@@ -32,7 +32,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-The first resolver is deliberately local-only. It performs no network discovery, gateway access, remote code execution, or radio I/O.
+The resolver remains local-only. The experimental transport layer now includes an in-memory simulated link and an IPv4 UDP datagram adapter; neither enables peer discovery, gateway resolution, RP-13/RP-13E parsing, or radio I/O. See [Transport Adapter Contract v0.1](docs/TRANSPORT_ADAPTER_V0_1.md).
 
 Run the example after installation:
 
