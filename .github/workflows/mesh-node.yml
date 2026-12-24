@@ -1,4 +1,4 @@
-name: LWeb SDK tests
+name: LWeb SDK and runtime tests
 
 on:
   push:
@@ -6,33 +6,27 @@ on:
     paths:
       - "mesh/**"
       - "workers/**"
+      - "tests/**"
+      - "webgpu/**"
+      - "package.json"
       - ".github/workflows/mesh-node.yml"
   pull_request:
     paths:
       - "mesh/**"
       - "workers/**"
+      - "tests/**"
+      - "webgpu/**"
+      - "package.json"
       - ".github/workflows/mesh-node.yml"
   workflow_dispatch:
 
 jobs:
-  mesh-node:
+  lweb-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Run LWeb Mesh core tests
-        working-directory: mesh
-        run: npm test
-
-  worker-sdk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Run LWeb worker SDK tests
-        working-directory: workers
+      - name: Run all LWeb tests
         run: npm test
