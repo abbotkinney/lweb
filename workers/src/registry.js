@@ -24,7 +24,7 @@ export class WorkerRegistry extends EventEmitter {
   list() {
     return [...this.workers.values()].map(worker => ({
       id: worker.id, name: worker.name, department: worker.department,
-      role: worker.role, state: worker.state,
+      role: worker.role, workerType: worker.workerType, state: worker.state,
       permissions: [...worker.permissions]
     }));
   }
