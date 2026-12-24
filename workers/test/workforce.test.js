@@ -15,7 +15,14 @@ test("initial workforce registers the five established identities and reserves f
   assert.deepEqual(workforce.workerTypes, ["Worker", "Connector", "Scholar", "Strategist", "Steward"]);
   assert.equal(workforce.daemonCapacity, 10);
   assert.equal(workforce.daemonRegistry.capacity, 10);
-  assert.equal(workforce.daemonRegistry.vacantSlots, 10);
+  assert.equal(workforce.daemonRegistry.vacantSlots, 0);
+  assert.equal(workforce.daemonRegistry.unconfiguredSlots, 10);
+  assert.equal(workforce.daemonRegistry.list().length, 10);
+  assert.equal(workforce.workerRoster.length, 10);
+  assert.deepEqual(workforce.workerRoster.slice(0, 5).map(seat => seat.status),
+    ["active", "active", "active", "active", "active"]);
+  assert.deepEqual(workforce.workerRoster.slice(5).map(seat => seat.status),
+    ["unassigned", "unassigned", "unassigned", "unassigned", "unassigned"]);
   assert.deepEqual(workforce.independentEntities, ["oracle"]);
 });
 
