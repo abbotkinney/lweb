@@ -12,14 +12,18 @@ test("initial workforce registers the five established identities and reserves f
   assert.equal(workforce.capacity, 10);
   assert.equal(workforce.filledSeats, 5);
   assert.equal(workforce.vacantSeats, 5);
+  assert.deepEqual(workforce.workerTypes, ["Worker", "Connector", "Scholar", "Strategist", "Steward"]);
+  assert.equal(workforce.daemonCapacity, 10);
+  assert.equal(workforce.daemonRegistry.capacity, 10);
+  assert.equal(workforce.daemonRegistry.vacantSlots, 10);
   assert.deepEqual(workforce.independentEntities, ["oracle"]);
 });
 
 test("workers cannot assign tasks without workers.manage", async () => {
   const workforce = createInitialWorkforce({ provider: { execute: async () => "ok" } });
   workforce.registry.startAll();
-  assert.throws(
-    () => workforce.registry.assign("development", "network", { title: "unauthorized" }),
+  await assert.rejects(
+    workforce.registry.assign("development", "network", { title: "unauthorized" }),
     error => error.code === "LWEB_PERMISSION_DENIED"
   );
 });
