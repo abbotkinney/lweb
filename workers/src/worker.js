@@ -81,7 +81,7 @@ export class LWebWorker extends EventEmitter {
     const result = await this.provider.execute({
       worker: Object.freeze({
         id: this.id, name: this.name, department: this.department,
-        role: this.role, permissions: this.permissions
+        role: this.role, workerType: this.workerType, permissions: this.permissions
       }),
       instructions: this.instructions,
       task
