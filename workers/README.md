@@ -49,15 +49,13 @@ const provider = {
 const org = createInitialWorkforce({ provider });
 org.registry.startAll();
 
-org.daemonRegistry.register(new LWebDaemon({
-  id: "topology-watch",
-  name: "Topology Watch",
+org.daemonRegistry.configure("daemon-01", {
   ownerWorkerId: "network",
   loop: "topology-observation",
   handler: async () => ({ observedAt: Date.now() })
-}));
-org.daemonRegistry.start("topology-watch");
-await org.daemonRegistry.get("topology-watch").runOnce();
+});
+org.daemonRegistry.start("daemon-01");
+await org.daemonRegistry.get("daemon-01").runOnce();
 ```
 
 ## Boundaries
