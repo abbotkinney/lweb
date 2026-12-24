@@ -49,6 +49,28 @@ export class LWebWorker extends EventEmitter {
     return message;
   }
 
+  async getState(key) {
+    if (!this.store || typeof this.store.get !== "function") {
+      throw new Error("worker has no compatible state store");
+    }
+    return this.store.get(this.id, key);
+  }
+
+  async setState(key, value) {
+    if (!this.store || typeof this.store.set !== "function") {
+      throw new Error("worker has no compatible state store");
+    }
+    return this.store.set(this.id, key, value);
+  }
+
+  async invokeTool(toolRegistry, name, input) {
+    if (this.state !== "running") throw new Error(`worker "${this.id}" is not running`);
+    if (!toolRegistry || typeof toolRegistry.invoke !== "function") {
+      throw new TypeError("a compatible ToolRegistry is required");
+    }
+    return toolRegistry.invoke(this, name, input);
+  }
+
   async execute(task) {
     if (this.state !== "running") throw new Error(`worker "${this.id}" is not running`);
     assertPermission(this, "tasks.execute");
