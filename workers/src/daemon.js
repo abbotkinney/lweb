@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 
-export const DAEMON_STATES = Object.freeze(["registered", "running", "stopped", "faulted"]);
+export const DAEMON_STATES = Object.freeze(["unconfigured", "registered", "running", "stopped", "faulted"]);
 
 export class LWebDaemon extends EventEmitter {
   constructor({ id, name, ownerWorkerId = null, loop = null, handler = null, metadata = {} }) {
@@ -15,10 +15,26 @@ export class LWebDaemon extends EventEmitter {
     this.loop = loop;
     this.handler = handler;
     this.metadata = Object.freeze({ ...metadata });
-    this.state = "registered";
+    this.state = handler ? "registered" : "unconfigured";
     this.lastRunAt = null;
     this.lastResult = undefined;
     this.lastError = null;
+  }
+
+  configure({ ownerWorkerId = this.ownerWorkerId, loop, handler, metadata = this.metadata }) {
+    if (typeof handler !== "function") throw new TypeError("daemon loop handler is required");
+    if (loop !== undefined && loop !== null && typeof loop !== "string") {
+      throw new TypeError("loop must be a string or null");
+    }
+    if (this.state === "running") throw new Error("stop daemon before reconfiguration");
+    this.ownerWorkerId = ownerWorkerId;
+    this.loop = loop ?? null;
+    this.handler = handler;
+    this.metadata = Object.freeze({ ...metadata });
+    this.state = "registered";
+    this.lastError = null;
+    this.emit("configured", { daemonId: this.id });
+    return this;
   }
 
   start() {
@@ -29,7 +45,7 @@ export class LWebDaemon extends EventEmitter {
   }
 
   stop() {
-    this.state = "stopped";
+    this.state = this.handler ? "stopped" : "unconfigured";
     this.emit("stopped", { daemonId: this.id });
   }
 
@@ -54,7 +70,7 @@ export class LWebDaemon extends EventEmitter {
   }
 }
 
-/** Registry is independent from worker identity; ownership is optional metadata, not a one-to-one pairing. */
+/** Ten independent daemon identities; worker ownership is optional, never one-to-one by default. */
 export class DaemonRegistry extends EventEmitter {
   constructor({ capacity = 10 } = {}) {
     super();
@@ -76,10 +92,17 @@ export class DaemonRegistry extends EventEmitter {
     return this.daemons.get(id) ?? null;
   }
 
+  configure(id, config) {
+    const daemon = this.get(id);
+    if (!daemon) throw new Error(`unknown daemon "${id}"`);
+    return daemon.configure(config);
+  }
+
   list() {
     return [...this.daemons.values()].map(daemon => ({
       id: daemon.id, name: daemon.name, ownerWorkerId: daemon.ownerWorkerId,
-      loop: daemon.loop, state: daemon.state, lastRunAt: daemon.lastRunAt
+      loop: daemon.loop, state: daemon.state, configured: Boolean(daemon.handler),
+      lastRunAt: daemon.lastRunAt
     }));
   }
 
@@ -97,5 +120,9 @@ export class DaemonRegistry extends EventEmitter {
 
   get vacantSlots() {
     return this.capacity - this.daemons.size;
+  }
+
+  get unconfiguredSlots() {
+    return [...this.daemons.values()].filter(daemon => !daemon.handler).length;
   }
 }
