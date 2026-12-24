@@ -1,6 +1,6 @@
 import { WorkerMessageBus } from "./message-bus.js";
 import { WorkerRegistry } from "./registry.js";
-import { DaemonRegistry } from "./daemon.js";
+import { DaemonRegistry, LWebDaemon } from "./daemon.js";
 import { LWebWorker } from "./worker.js";
 import { PERMISSIONS as P } from "./permissions.js";
 
@@ -72,16 +72,31 @@ export function createInitialWorkforce({
     ...profile, provider, store, bus
   }));
   for (const worker of workers) registry.register(worker);
+  const workerRoster = Object.freeze(Array.from({ length: WORKFORCE_CAPACITY }, (_, index) => {
+    const worker = workers[index] ?? null;
+    return Object.freeze({
+      seat: index + 1,
+      id: worker?.id ?? `worker-${String(index + 1).padStart(2, "0")}`,
+      name: worker?.name ?? null,
+      status: worker ? "active" : "unassigned"
+    });
+  }));
+  for (let index = 1; index <= DAEMON_CAPACITY; index += 1) {
+    const id = `daemon-${String(index).padStart(2, "0")}`;
+    daemonRegistry.register(new LWebDaemon({ id, name: `Daemon ${String(index).padStart(2, "0")}` }));
+  }
   return Object.freeze({
     registry,
     daemonRegistry,
     bus,
     workers: Object.freeze(workers),
+    workerRoster,
     capacity: WORKFORCE_CAPACITY,
     filledSeats: workers.length,
     vacantSeats: WORKFORCE_CAPACITY - workers.length,
     workerTypes: WORKER_TYPES,
     daemonCapacity: DAEMON_CAPACITY,
+    daemonRoster: Object.freeze(daemonRegistry.list()),
     independentEntities: Object.freeze(["oracle"])
   });
 }
