@@ -1,5 +1,6 @@
 import { WorkerMessageBus } from "./message-bus.js";
 import { WorkerRegistry } from "./registry.js";
+import { DaemonRegistry } from "./daemon.js";
 import { LWebWorker } from "./worker.js";
 import { PERMISSIONS as P } from "./permissions.js";
 
@@ -63,19 +64,24 @@ export const INITIAL_WORKER_PROFILES = Object.freeze([
   }
 ]);
 
-export function createInitialWorkforce({ provider = null, store = null, bus = new WorkerMessageBus(), registry = new WorkerRegistry() } = {}) {
+export function createInitialWorkforce({
+  provider = null, store = null, bus = new WorkerMessageBus(),
+  registry = new WorkerRegistry(), daemonRegistry = new DaemonRegistry({ capacity: DAEMON_CAPACITY })
+} = {}) {
   const workers = INITIAL_WORKER_PROFILES.map(profile => new LWebWorker({
     ...profile, provider, store, bus
   }));
   for (const worker of workers) registry.register(worker);
   return Object.freeze({
     registry,
+    daemonRegistry,
     bus,
     workers: Object.freeze(workers),
     capacity: WORKFORCE_CAPACITY,
     filledSeats: workers.length,
     vacantSeats: WORKFORCE_CAPACITY - workers.length,
     workerTypes: WORKER_TYPES,
+    daemonCapacity: DAEMON_CAPACITY,
     independentEntities: Object.freeze(["oracle"])
   });
 }
