@@ -5,3 +5,5 @@ export { ToolRegistry } from "./tools.js";
 export { InMemoryWorkerStore } from "./state-store.js";
 export { PERMISSIONS, normalizePermissions, hasPermission, assertPermission } from "./permissions.js";
 export { INITIAL_WORKER_PROFILES, WORKFORCE_CAPACITY, createInitialWorkforce } from "./workforce.js";
+
+export { LWebDaemon, DaemonRegistry, DAEMON_STATES } from "./daemon.js";
