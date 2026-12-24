@@ -18,8 +18,8 @@ test("initial workforce registers the five established identities and reserves f
 test("workers cannot assign tasks without workers.manage", async () => {
   const workforce = createInitialWorkforce({ provider: { execute: async () => "ok" } });
   workforce.registry.startAll();
-  await assert.rejects(
-    workforce.registry.assign("development", "network", { title: "unauthorized" }),
+  assert.throws(
+    () => workforce.registry.assign("development", "network", { title: "unauthorized" }),
     error => error.code === "LWEB_PERMISSION_DENIED"
   );
 });
