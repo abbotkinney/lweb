@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DaemonRegistry, LWebDaemon } from "../src/index.js";
+import { DaemonRegistry, LWebDaemon, createInitialWorkforce } from "../src/index.js";
 
 test("daemon registry has ten slots and does not pair daemons to workers", () => {
   const registry = new DaemonRegistry({ capacity: 10 });
@@ -20,7 +20,7 @@ test("daemon runs an explicitly supplied loop handler", async () => {
     id: "daemon-test", name: "Test daemon", loop: "test-cycle",
     handler: async input => ({ seen: input })
   }));
-  assert.throws(() => daemon.runOnce("before-start"), /not running/);
+  await assert.rejects(daemon.runOnce("before-start"), /not running/);
   registry.start("daemon-test");
   assert.deepEqual(await daemon.runOnce("payload"), { seen: "payload" });
   assert.equal(daemon.state, "running");
@@ -48,4 +48,18 @@ test("daemon faults stop the loop and preserve the error", async () => {
   await assert.rejects(daemon.runOnce(), /loop failure/);
   assert.equal(daemon.state, "faulted");
   assert.equal(daemon.lastError.message, "loop failure");
+});
+
+test("bootstrap daemon slots can be configured without changing their identities", () => {
+  const org = createInitialWorkforce();
+  org.daemonRegistry.configure("daemon-01", {
+    ownerWorkerId: "network",
+    loop: "topology-watch",
+    handler: async () => ({ ok: true })
+  });
+  const daemon = org.daemonRegistry.get("daemon-01");
+  assert.equal(daemon.ownerWorkerId, "network");
+  assert.equal(daemon.loop, "topology-watch");
+  assert.equal(daemon.state, "registered");
+  assert.equal(org.daemonRegistry.unconfiguredSlots, 9);
 });
