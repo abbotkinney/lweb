@@ -1,14 +1,16 @@
-name: LWeb Mesh Node SDK tests
+name: LWeb SDK tests
 
 on:
   push:
     branches: [main]
     paths:
       - "mesh/**"
+      - "workers/**"
       - ".github/workflows/mesh-node.yml"
   pull_request:
     paths:
       - "mesh/**"
+      - "workers/**"
       - ".github/workflows/mesh-node.yml"
   workflow_dispatch:
 
@@ -22,4 +24,15 @@ jobs:
           node-version: "20"
       - name: Run LWeb Mesh core tests
         working-directory: mesh
+        run: npm test
+
+  worker-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run LWeb worker SDK tests
+        working-directory: workers
         run: npm test
