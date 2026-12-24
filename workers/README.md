@@ -22,7 +22,7 @@ Oracle is an independent entity, not a worker subordinate to Oscar.
 
 The organization has a separate ten-slot daemon registry. A daemon is an autonomous node/loop with its own identity, lifecycle, optional worker owner, loop label, handler, last-run record, and fault state.
 
-Worker and daemon registries are separate. A daemon may have an owner worker, but the SDK does not impose a one-to-one pairing. Ten daemon slots are available at bootstrap; no specific loop implementations are invented. A daemon only starts when a handler is explicitly configured. The SDK exposes `runOnce()`; a production scheduler/continuous loop driver is a separate adapter.
+Worker and daemon registries are separate. A daemon may have an owner worker, but the SDK does not impose a one-to-one pairing. Ten daemon identities are pre-registered at bootstrap as unconfigured slots; no specific loop implementations are invented. A daemon only starts when a handler is explicitly configured. The SDK exposes `runOnce()`; a production scheduler/continuous loop driver is a separate adapter.
 
 ## Included
 
@@ -37,7 +37,7 @@ Worker and daemon registries are separate. A daemon may have an owner worker, bu
 
 ```js
 import {
-  createInitialWorkforce, ToolRegistry, LWebDaemon
+  createInitialWorkforce
 } from "@lweb/worker-sdk";
 
 const provider = {
