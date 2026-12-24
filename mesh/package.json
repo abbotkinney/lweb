@@ -1,0 +1,17 @@
+{
+  "name": "@lweb/mesh-node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node-side LWeb Mesh peer runtime core",
+  "exports": {
+    ".": "./src/index.js",
+    "./protocol": "./src/protocol.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs"
+    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs",
+    "test:mesh": "npm --prefix mesh test",
+    "test:workers": "npm --prefix workers test",
+    "test": "npm run test:webgpu-runtime && npm run test:mesh && npm run test:workers"
   }
 }

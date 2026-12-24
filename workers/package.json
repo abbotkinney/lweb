@@ -1,0 +1,18 @@
+{
+  "name": "@lweb/worker-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Permission-scoped runtime and registry for LWeb workers",
+  "exports": {
+    ".": "./src/index.js",
+    "./permissions": "./src/permissions.js",
+    "./messages": "./src/message-bus.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
