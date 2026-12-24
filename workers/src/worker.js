@@ -3,7 +3,7 @@ import { assertPermission, normalizePermissions } from "./permissions.js";
 import { createWorkerMessage } from "./message-bus.js";
 
 export class LWebWorker extends EventEmitter {
-  constructor({ id, name, department, role, permissions = [], instructions = "", provider = null, store = null, bus = null }) {
+  constructor({ id, name, department, role, workerType = null, permissions = [], instructions = "", provider = null, store = null, bus = null }) {
     super();
     if (typeof id !== "string" || !id) throw new TypeError("worker id is required");
     if (typeof name !== "string" || !name) throw new TypeError("worker name is required");
@@ -12,6 +12,7 @@ export class LWebWorker extends EventEmitter {
     this.name = name;
     this.department = department ?? null;
     this.role = role;
+    this.workerType = workerType ?? null;
     this.permissions = normalizePermissions(permissions);
     this.instructions = instructions;
     this.provider = provider;
