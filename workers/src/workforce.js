@@ -4,11 +4,15 @@ import { LWebWorker } from "./worker.js";
 import { PERMISSIONS as P } from "./permissions.js";
 
 export const WORKFORCE_CAPACITY = 10;
+export const DAEMON_CAPACITY = 10;
+export const WORKER_TYPES = Object.freeze([
+  "Worker", "Connector", "Scholar", "Strategist", "Steward"
+]);
 
 /**
- * Only five worker identities have been explicitly established in the
- * available project decisions. The other five positions remain vacant:
- * this factory deliberately does not invent names, authority, or duties.
+ * The first five operational profiles are the initial activated workforce.
+ * Worker archetypes are recorded separately from departmental assignments:
+ * do not silently equate an archetype with a department or person.
  */
 export const INITIAL_WORKER_PROFILES = Object.freeze([
   {
@@ -16,6 +20,7 @@ export const INITIAL_WORKER_PROFILES = Object.freeze([
     name: "Oscar",
     department: "Executive Operations",
     role: "Chief of Labor",
+    workerType: null,
     permissions: [P.WORKER_MANAGE, P.DAEMON_MANAGE, P.API_DEVELOP, P.RESEARCH_CREATE,
       P.RESEARCH_READ, P.ORGANIZATION_READ, P.ORGANIZATION_WRITE, P.TASKS_EXECUTE],
     instructions: "Coordinate the worker organization, develop AI/API capabilities, oversee daemon operations, and organize work and deliverables. Do not claim authority over independent entities."
@@ -25,6 +30,7 @@ export const INITIAL_WORKER_PROFILES = Object.freeze([
     name: "Development Worker",
     department: "Development",
     role: "Build, test, and maintain LWeb",
+    workerType: null,
     permissions: [P.TASKS_EXECUTE, P.CODE_READ, P.CODE_PROPOSE, P.TESTS_RUN, P.RESEARCH_READ, P.ORGANIZATION_READ],
     instructions: "Build, test, review, and maintain LWeb components. Propose changes with evidence; do not merge or approve protected changes."
   },
@@ -33,6 +39,7 @@ export const INITIAL_WORKER_PROFILES = Object.freeze([
     name: "Network Worker",
     department: "Network Administration",
     role: "Node connectivity, availability, and continuity",
+    workerType: null,
     permissions: [P.TASKS_EXECUTE, P.TOPOLOGY_READ, P.NETWORK_INSPECT, P.NETWORK_PROPOSE, P.ORGANIZATION_READ],
     instructions: "Inspect node connectivity, topology, availability, and continuity. Propose network changes; do not apply unapproved routing or security changes."
   },
@@ -41,6 +48,7 @@ export const INITIAL_WORKER_PROFILES = Object.freeze([
     name: "Protocol Worker",
     department: "Protocol Organization",
     role: "Specifications, schemas, compatibility, and conformance",
+    workerType: null,
     permissions: [P.TASKS_EXECUTE, P.PROTOCOL_READ, P.PROTOCOL_PROPOSE, P.TESTS_RUN, P.RESEARCH_READ, P.ORGANIZATION_READ],
     instructions: "Maintain protocol specifications, schemas, compatibility analysis, and conformance evidence. Do not silently change wire semantics."
   },
@@ -49,6 +57,7 @@ export const INITIAL_WORKER_PROFILES = Object.freeze([
     name: "Research and Outreach Worker",
     department: "Public Relations",
     role: "External research, communications, and contributor engagement",
+    workerType: null,
     permissions: [P.TASKS_EXECUTE, P.RESEARCH_CREATE, P.RESEARCH_READ, P.COMMUNICATIONS_DRAFT, P.ORGANIZATION_READ],
     instructions: "Research external developments, prepare communications, and engage contributors. Draft communications; do not publish or make commitments without approval."
   }
@@ -66,6 +75,7 @@ export function createInitialWorkforce({ provider = null, store = null, bus = ne
     capacity: WORKFORCE_CAPACITY,
     filledSeats: workers.length,
     vacantSeats: WORKFORCE_CAPACITY - workers.length,
+    workerTypes: WORKER_TYPES,
     independentEntities: Object.freeze(["oracle"])
   });
 }
