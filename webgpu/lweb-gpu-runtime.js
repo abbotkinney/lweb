@@ -243,6 +243,24 @@ export class LWebGPUContext {
     this.requireDevice(); this.assertIdAvailable(id);
     return this.track(id, "render-pipeline", this.device.createRenderPipeline({ layout, vertex, fragment, primitive }), 0);
   }
+
+  async createComputePipelineAsync({ id, layout, compute }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (typeof this.device.createComputePipelineAsync !== "function") throw new Error("Asynchronous compute pipeline creation is unavailable");
+    const device = this.device;
+    const pipeline = await device.createComputePipelineAsync({ layout, compute });
+    if (this.device !== device || this.state !== "ready") throw new Error("GPU device changed while creating compute pipeline");
+    return this.track(id, "compute-pipeline", pipeline, 0);
+  }
+
+  async createRenderPipelineAsync({ id, layout, vertex, fragment, primitive }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (typeof this.device.createRenderPipelineAsync !== "function") throw new Error("Asynchronous render pipeline creation is unavailable");
+    const device = this.device;
+    const pipeline = await device.createRenderPipelineAsync({ layout, vertex, fragment, primitive });
+    if (this.device !== device || this.state !== "ready") throw new Error("GPU device changed while creating render pipeline");
+    return this.track(id, "render-pipeline", pipeline, 0);
+  }
   createQuerySet({ id, type = "timestamp", count = 2 }) {
     this.requireDevice(); this.assertIdAvailable(id);
     if (!["timestamp", "occlusion"].includes(type)) throw new TypeError("query set type must be timestamp or occlusion");
