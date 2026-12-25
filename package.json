@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs"
+    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs tests/lweb-gpu-compute.test.mjs"
   }
 }
