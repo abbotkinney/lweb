@@ -282,6 +282,29 @@ export class LWebGPUContext {
     this.queue.submit([encoder.finish()]);
   }
 
+  async submitAndCheck(encoder) {
+    this.requireDevice();
+    if (!encoder || typeof encoder.finish !== "function") throw new TypeError("a valid GPUCommandEncoder is required");
+    const device = this.device;
+    device.pushErrorScope("out-of-memory");
+    device.pushErrorScope("validation");
+    try {
+      this.queue.submit([encoder.finish()]);
+    } catch (error) {
+      await device.popErrorScope();
+      await device.popErrorScope();
+      throw error;
+    }
+    const validationError = await device.popErrorScope();
+    const memoryError = await device.popErrorScope();
+    if (this.device !== device || this.state !== "ready") throw new Error("GPU device changed during command submission");
+    const errors = [validationError, memoryError].filter(Boolean);
+    if (errors.length) {
+      throw new AggregateError(errors, "WebGPU rejected the submitted command buffer");
+    }
+    return true;
+  }
+
   destroyResource(id) {
     const entry = this.resources.get(id);
     if (!entry) return false;
