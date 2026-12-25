@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101214">
+<title>LWeb Control</title>
+<style>
+:root{color-scheme:dark;--bg:#101214;--panel:#171a1d;--panel2:#1d2125;--line:#30363c;--text:#edf0f2;--muted:#9ba5ad;--green:#63d69a;--amber:#f2c46d;--red:#ff7777;--blue:#8ebcff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#252b30;color:var(--text)}button:hover{background:#30383f}button.primary{background:#e8edf0;color:#11171b;border-color:#e8edf0;font-weight:650}button.danger{color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;background:#101214ed;backdrop-filter:blur(12px);z-index:2}
+.brand{font-weight:750;letter-spacing:.02em;font-size:16px}.brand span{color:var(--muted);font-weight:450;margin-left:8px}.headright{display:flex;gap:10px;align-items:center}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}.dot.live{background:var(--green)}.dot.off{background:var(--red)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 62px)}nav{border-right:1px solid var(--line);padding:20px 12px}nav button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--muted);margin:3px 0}nav button.active,nav button:hover{background:var(--panel2);color:var(--text)}main{padding:25px;max-width:1500px;width:100%;margin:auto}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:14px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 22px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.toolbar .spacer{flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.metric{font-size:27px;font-weight:720;margin-top:5px}.muted{color:var(--muted)}.sectiongrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.list{display:flex;flex-direction:column}.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0;padding-top:0}.name{font-weight:650}.meta{font-size:12px;color:var(--muted);margin-top:3px}.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11px;color:var(--muted);white-space:nowrap}.pill.good{color:var(--green);border-color:#32684e}.pill.warn{color:var(--amber);border-color:#6b552b}.pill.bad{color:var(--red);border-color:#704040}
+input,textarea{width:100%;background:#101316;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px}textarea{min-height:95px;resize:vertical}.field{display:grid;gap:6px;margin:12px 0}.field label{color:var(--muted);font-size:12px}.empty{color:var(--muted);padding:18px 0;text-align:center}.hidden{display:none!important}.notice{padding:11px 13px;border:1px solid var(--line);border-radius:9px;color:var(--muted);margin-bottom:14px}.error{color:var(--red)}.success{color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{display:flex;gap:4px;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{width:auto;white-space:nowrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sectiongrid{grid-template-columns:1fr}main{padding:18px}}
+@media(max-width:480px){header{padding:0 13px}.brand span{display:none}.grid{gap:8px}.card{padding:12px}main{padding:14px}.metric{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand">LWeb <span>Control</span></div><div class="headright"><span id="connection"><i class="dot"></i>Not connected</span><button id="settingsBtn">Connect</button></div></header>
+<div class="layout">
+<nav aria-label="Main navigation">
+<button class="active" data-view="overview">Overview</button>
+<button data-view="agents">Agents</button>
+<button data-view="work">Work</button>
+<button data-view="issues">Issues</button>
+<button data-view="activity">Activity</button>
+</nav>
+<main>
+<section id="overview" class="view">
+<h1>Control panel</h1><p class="sub">Live view of connected agents, work, audits and problems.</p>
+<div class="toolbar"><span id="updated" class="muted">Waiting for connection</span><span class="spacer"></span><button id="refresh">Refresh</button><button class="primary" id="newWork">New work</button></div>
+<div id="banner" class="notice">Connect this panel to your controller API to see and control real agents. No demo activity is presented as live.</div>
+<div class="grid">
+<div class="card"><div class="muted">Agents online</div><div class="metric" id="mAgents">—</div></div>
+<div class="card"><div class="muted">Active work</div><div class="metric" id="mWork">—</div></div>
+<div class="card"><div class="muted">Awaiting audits</div><div class="metric" id="mAudits">—</div></div>
+<div class="card"><div class="muted">Open issues</div><div class="metric" id="mIssues">—</div></div>
+</div>
+<div class="sectiongrid">
+<div class="card"><div class="row"><h2>Current work</h2><span class="muted" id="workCount">0</span></div><div id="overviewWork" class="list"><div class="empty">No controller data yet.</div></div></div>
+<div class="card"><h2>Issues requiring attention</h2><div id="overviewIssues" class="list"><div class="empty">No controller data yet.</div></div></div>
+</div>
+</section>
+<section id="agents" class="view hidden"><h1>Agents</h1><p class="sub">Connected workers and independent reviewers.</p><div class="card"><div id="agentList" class="list"><div class="empty">Connect to load agents.</div></div></div></section>
+<section id="work" class="view hidden"><h1>Work</h1><p class="sub">Assignments, execution status, tests and two independent audits.</p><div class="toolbar"><button class="primary" id="newWork2">New work</button></div><div class="card"><div id="workList" class="list"><div class="empty">Connect to load work.</div></div></div></section>
+<section id="issues" class="view hidden"><h1>Issues</h1><p class="sub">Failures, blocked merges, retries and recovery state.</p><div class="card"><div id="issueList" class="list"><div class="empty">Connect to load issues.</div></div></div></section>
+<section id="activity" class="view hidden"><h1>Activity</h1><p class="sub">Recent controller events and audit evidence.</p><div class="card"><div id="eventList" class="list"><div class="empty">Connect to load activity.</div></div></div></section>
+<section id="settings" class="view hidden">
+<h1>Controller connection</h1><p class="sub">Connect this browser to the running LWeb controller.</p>
+<div class="card">
+<div class="field"><label for="apiUrl">Controller URL</label><input id="apiUrl" placeholder="https://your-controller.example.com"></div>
+<div class="field"><label for="apiToken">Access token</label><input id="apiToken" type="password" autocomplete="off" placeholder="Controller access token"></div>
+<div class="toolbar"><button class="primary" id="saveConnection">Save and connect</button><button id="disconnect">Disconnect</button></div>
+<p class="muted">The token is stored only in this browser's local storage. Use a short-lived, dashboard-scoped credential—not a GitHub personal access token or a broad administrator secret.</p>
+<div id="connectionMessage" class="meta" role="status"></div>
+</div>
+</section>
+</main>
+</div>
+<dialog id="taskDialog" style="background:#171a1d;color:#edf0f2;border:1px solid #30363c;border-radius:12px;max-width:520px;width:calc(100% - 28px);padding:20px">
+<h2>Start work</h2><div class="field"><label for="taskText">What needs to be done?</label><textarea id="taskText" placeholder="Describe the change or problem"></textarea></div>
+<div class="row"><button id="cancelTask">Cancel</button><button class="primary" id="submitTask">Send work</button></div><p id="taskMessage" class="meta"></p>
+</dialog>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const state={url:localStorage.getItem("lweb.controller.url")||"",token:localStorage.getItem("lweb.controller.token")||"",data:null,timer:null};
+ const esc=s=>String(s??"—");
+ const date=s=>{if(!s)return "";const d=new Date(s);return Number.isNaN(+d)?"":d.toLocaleString()};
+ const statusClass=s=>{s=String(s||"").toLowerCase();return /complete|passed|online|merged/.test(s)?"good":/fail|blocked|error|offline/.test(s)?"bad":/audit|review|pending|retry|work/.test(s)?"warn":""};
+ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+ function pill(s){return el("span","pill "+statusClass(s),esc(s))}
+ function addItem(parent,title,detail,status){const n=el("div","item");const r=el("div","row");r.append(el("div","name",title));if(status)r.append(pill(status));n.append(r);if(detail)n.append(el("div","meta",detail));parent.append(n)}
+ function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==view));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===view));}
+ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+ $("settingsBtn").onclick=()=>show("settings");
+ function connectLabel(ok,msg){$("connection").innerHTML="";const dot=el("i","dot "+(ok?"live":"off"));$("connection").append(dot,document.createTextNode(msg));}
+ async function api(path,method="GET",body){
+  if(!state.url)throw Error("Set the controller URL first.");
+  const response=await fetch(state.url.replace(/\/$/,"")+path,{method,headers:{"Content-Type":"application/json",...(state.token?{"Authorization":"Bearer "+state.token}:{})},body:body?JSON.stringify(body):undefined});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||data.message||("HTTP "+response.status));
+  return data;
+ }
+ function array(obj,...keys){for(const k of keys)if(Array.isArray(obj?.[k]))return obj[k];return []}
+ function render(data){
+  state.data=data||{};
+  const agents=array(data,"agents","workers"),tasks=array(data,"tasks","work"),issues=array(data,"issues","faults"),events=array(data,"events","activity");
+  const online=agents.filter(a=>/online|running|active|connected/i.test(a.status||a.state||"")).length;
+  $("mAgents").textContent=agents.length?online+"/"+agents.length:"0";
+  $("mWork").textContent=tasks.filter(t=>!/complete|merged|done/i.test(t.status||"")).length;
+  $("mAudits").textContent=tasks.filter(t=>/audit|review/i.test(t.status||"")||(t.audits||[]).length<2&&t.commit).length;
+  $("mIssues").textContent=issues.filter(i=>!/resolved|closed/i.test(i.status||"")).length;
+  $("workCount").textContent=tasks.length+" total";
+  for(const id of ["overviewWork","workList","overviewIssues","issueList","agentList","eventList"])$(id).replaceChildren();
+  if(!tasks.length){$("overviewWork").append(el("div","empty","No active work."));$("workList").append(el("div","empty","No work assigned."))}
+  tasks.slice(0,8).forEach(t=>addItem($("overviewWork"),t.title||t.description||t.id,(t.branch||"")+" · "+(t.commit||"no commit"),t.status));
+  tasks.forEach(t=>addItem($("workList"),t.title||t.description||t.id,"Branch: "+(t.branch||"—")+" · Commit: "+(t.commit||"—")+" · Audits: "+((t.audits||[]).filter(a=>a.passed).length)+"/2",t.status));
+  if(!agents.length)$("agentList").append(el("div","empty","No agents registered."));
+  agents.forEach(a=>addItem($("agentList"),a.name||a.id||"Agent",a.role||a.type||a.lastSeen||"",a.status||a.state||"unknown"));
+  const open=issues.filter(i=>!/resolved|closed/i.test(i.status||""));
+  if(!open.length){$("overviewIssues").append(el("div","empty","No open issues."));$("issueList").append(el("div","empty","No open issues."))}
+  open.slice(0,6).forEach(i=>addItem($("overviewIssues"),i.title||i.message||i.id,i.agent||i.task||"",i.status||"open"));
+  open.forEach(i=>addItem($("issueList"),i.title||i.message||i.id,(i.detail||i.agent||"")+" · retries: "+(i.retries??0),i.status||"open"));
+  if(!events.length)$("eventList").append(el("div","empty","No recent events."));
+  events.slice(0,100).forEach(e=>addItem($("eventList"),e.type||e.action||e.message||"Event",date(e.at||e.created_at||e.timestamp),e.status||""));
+  $("updated").textContent="Updated "+new Date().toLocaleTimeString();
+  $("banner").textContent=data.connected===false?"Controller reports disconnected.":"Connected to controller. Displayed values come from its current state.";
+ }
+ async function refresh(){
+  try{const data=await api("/v1/state");render(data);connectLabel(true,"Connected");}
+  catch(e){connectLabel(false,"Disconnected");$("banner").textContent=e.message;$("updated").textContent="Connection failed";if(!state.data){$("mAgents").textContent="—";$("mWork").textContent="—";$("mAudits").textContent="—";$("mIssues").textContent="—";}}
+ }
+ function startPolling(){clearInterval(state.timer);refresh();state.timer=setInterval(refresh,5000)}
+ $("refresh").onclick=refresh;
+ $("saveConnection").onclick=()=>{state.url=$("apiUrl").value.trim();state.token=$("apiToken").value;localStorage.setItem("lweb.controller.url",state.url);localStorage.setItem("lweb.controller.token",state.token);$("connectionMessage").textContent="Connecting…";startPolling();show("overview")};
+ $("disconnect").onclick=()=>{clearInterval(state.timer);state.url="";state.token="";localStorage.removeItem("lweb.controller.url");localStorage.removeItem("lweb.controller.token");state.data=null;connectLabel(false,"Not connected");$("connectionMessage").textContent="Disconnected.";show("overview")};
+ $("apiUrl").value=state.url;$("apiToken").value=state.token;
+ function openTask(){ $("taskText").value="";$("taskMessage").textContent="";$("taskDialog").showModal()}
+ $("newWork").onclick=openTask;$("newWork2").onclick=openTask;$("cancelTask").onclick=()=>$("taskDialog").close();
+ $("submitTask").onclick=async()=>{const description=$("taskText").value.trim();if(!description){$("taskMessage").textContent="Enter a description.";return}try{$("submitTask").disabled=true;await api("/v1/tasks","POST",{description});$("taskDialog").close();show("overview");await refresh()}catch(e){$("taskMessage").textContent=e.message}finally{$("submitTask").disabled=false}};
+ connectLabel(false,"Not connected");
+ if(state.url)startPolling();
+})();
+</script>
+</body>
+</html>
