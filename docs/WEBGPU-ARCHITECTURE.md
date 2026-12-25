@@ -122,7 +122,7 @@ The shared manager in webgpu/lweb-gpu-runtime.js provides:
 Important limits:
 - The resource manager exposes compute-pipeline and command-encoder APIs, but the repository's page does not yet create or dispatch a compute pipeline.
 - CPU protocol validation remains authoritative. The GPU is not an identity, signature, authorization, or routing-policy authority.
-- Texture memory accounting is an estimate based on base-level dimensions and the supplied/known bytes-per-pixel value. It is not a measurement of driver-reserved physical VRAM.
+- The reported memory budget is logical resource accounting, not measured physical VRAM. Texture estimates use base-level dimensions and known/supplied bytes per pixel; driver allocation granularity, implementation overhead, and physical residency are not observable through this counter.
 - Resource creation, pipeline compilation, queue submission, and actual execution still require browser/device conformance testing. A successful JavaScript call alone does not prove a shader produced the intended result.
 - On device loss, tracked handles are invalidated and the application must rebuild disposable GPU state from verified host-side records. Reinitialization deliberately discards old GPU resources.
 
