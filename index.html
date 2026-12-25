@@ -24,7 +24,7 @@ async function start(){
  const module=runtime.createShaderModule({id:"lweb-shell-gradient-wgsl",code});
  const compilation=await module.getCompilationInfo(),errors=compilation.messages.filter(m=>m.type==="error");
  if(errors.length)throw new Error(errors.map(e=>e.message).join("; "));
- const pipeline=runtime.createRenderPipeline({id:"lweb-shell-gradient-pipeline",layout:"auto",vertex:{module,entryPoint:"vs"},fragment:{module,entryPoint:"fs",targets:[{format}]},primitive:{topology:"triangle-list"}});
+ const pipeline=await runtime.createRenderPipelineAsync({id:"lweb-shell-gradient-pipeline",layout:"auto",vertex:{module,entryPoint:"vs"},fragment:{module,entryPoint:"fs",targets:[{format}]},primitive:{topology:"triangle-list"}});
  const encoder=runtime.createCommandEncoder(),pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),loadOp:"clear",storeOp:"store",clearValue:{r:.04,g:.08,b:.12,a:1}}]});pass.setPipeline(pipeline);pass.draw(3);pass.end();runtime.submit(encoder);
  report.textContent=JSON.stringify(runtime.report(),null,2);
  status.textContent="WebGPU draw submitted successfully (static rendering probe only; no L-Web workload is accelerated yet).";
