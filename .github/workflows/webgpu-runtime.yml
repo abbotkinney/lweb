@@ -2,7 +2,7 @@ name: LWeb GPU runtime contract tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, "repair/**"]
   pull_request:
   workflow_dispatch:
 
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Check runtime module syntax
         run: node --check webgpu/lweb-gpu-runtime.js
       - name: Run CPU-side resource/adapter tests
