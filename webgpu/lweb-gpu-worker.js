@@ -14,10 +14,17 @@ function status(state, extra = {}) {
 
 async function initialize() {
   if (stopped) throw new Error("Worker has been stopped");
-  const gpuReady = await runtime.init();
+  let gpuReady = false;
+  let initializationError = null;
+  try {
+    gpuReady = await runtime.init();
+  } catch (error) {
+    initializationError = error?.message || String(error);
+  }
   initialized = true;
   status(gpuReady ? "ready" : "cpu-only", {
     gpuReady,
+    initializationError,
     capabilities: {
       adapterInfo: runtime.adapterInfo,
       isFallbackAdapter: runtime.isFallbackAdapter,
@@ -56,7 +63,7 @@ async function run(message) {
       jobId: message.jobId,
       backend: result.backend,
       correctness: result.correctness,
-      compared: result.compared ?? result.compared,
+      compared: result.compared,
       mismatches: result.mismatches ?? 0,
       maxAbsoluteError: result.maxAbsoluteError ?? 0,
       output: result.output
