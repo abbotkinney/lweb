@@ -101,7 +101,7 @@ A pipeline may only bind buffers/textures produced for the exact compatible ABI 
 
 The current root page performs one real WebGPU rendering operation when the browser exposes WebGPU:
 
-1. Requests a GPU adapter and a GPU device.
+1. Requests a GPU adapter with the `high-performance` preference and then requests a GPU device. This preference is advisory; the browser chooses the adapter, which may be integrated or software-backed. Adapter details and fallback status are reported only when the browser exposes them.
 2. Creates a WGSL vertex and fragment shader module.
 3. Checks shader compilation messages.
 4. Creates a render pipeline asynchronously (so pipeline validation failures reject).
@@ -120,7 +120,7 @@ The shared manager in webgpu/lweb-gpu-runtime.js provides:
 - command submission, resource destruction, and device-loss invalidation.
 
 Important limits:
-- The resource manager exposes compute-pipeline and command-encoder APIs, but the repository's page does not yet create or dispatch a compute pipeline.
+- The resource manager exposes compute-pipeline and command-encoder APIs, but the repository's page does not yet create or dispatch a compute pipeline. Requesting `high-performance` does not guarantee a discrete or even hardware-backed adapter; browser policy controls the actual adapter.
 - CPU protocol validation remains authoritative. The GPU is not an identity, signature, authorization, or routing-policy authority.
 - The reported memory budget is logical resource accounting, not measured physical VRAM. Texture estimates use base-level dimensions and known/supplied bytes per pixel; driver allocation granularity, implementation overhead, and physical residency are not observable through this counter.
 - Resource creation, pipeline compilation, queue submission, and actual execution still require browser/device conformance testing. A successful JavaScript call alone does not prove a shader produced the intended result.
