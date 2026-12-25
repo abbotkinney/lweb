@@ -16,10 +16,10 @@ const statusDot = byId<HTMLSpanElement>("status-dot");
 const notice = byId<HTMLParagraphElement>("notice");
 const connectButton = byId<HTMLButtonElement>("connect");
 const refreshButton = byId<HTMLButtonElement>("refresh");
-const peersView = byId<HTMLDivElement>("peers");
+const nodesView = byId<HTMLDivElement>("nodes");
 const topologyView = byId<HTMLDivElement>("topology");
 const eventsView = byId<HTMLDivElement>("events");
-const peerCount = byId<HTMLSpanElement>("node-count");
+const nodeCount = byId<HTMLSpanElement>("node-count");
 const linkCount = byId<HTMLSpanElement>("link-count");
 const eventStatus = byId<HTMLSpanElement>("event-status");
 
@@ -56,9 +56,9 @@ function nodeCard(node: GraphNode) {
   return item;
 }
 function renderNodes(nodes: GraphNode[]) {
-  peersView.replaceChildren();
-  if (!nodes.length) return showMessage(peersView, "The gateway returned no topology nodes.");
-  for (const node of nodes) peersView.append(nodeCard(node));
+  nodesView.replaceChildren();
+  if (!nodes.length) return showMessage(nodesView, "The gateway returned no topology nodes.");
+  for (const node of nodes) nodesView.append(nodeCard(node));
 }
 function renderTopology(snapshot: TopologySnapshot) {
   topologyView.replaceChildren();
@@ -113,7 +113,7 @@ async function refreshNetwork() {
   if (!graph) throw new Error("No Graph client is connected");
   const [discovery, topology] = await Promise.all([graph.discover(), graph.topology()]);
   renderNodes(discovery.nodes);
-  peerCount.textContent = String(discovery.nodes.length);
+  nodeCount.textContent = String(discovery.nodes.length);
   renderTopology(topology);
   const caveats = [...discovery.partialReasons, ...topology.partialReasons];
   notice.textContent = caveats.length
@@ -159,7 +159,7 @@ async function connect() {
     connected = false;
     setStatus("Connection failed", "error");
     notice.textContent = friendlyError(error);
-    showMessage(peersView, "No topology node data received.");
+    showMessage(nodesView, "No topology node data received.");
     showMessage(topologyView, "No topology data received.");
   } finally {
     connecting = false;
