@@ -97,9 +97,36 @@ Do not version browser objects. Version the application-owned contracts:
 
 A pipeline may only bind buffers/textures produced for the exact compatible ABI version. Keep a CPU implementation for every correctness-sensitive compute operation.
 
-## Current LWeb implementation
+## Current LWeb implementation — verified scope
 
-webgpu/lweb-gpu-runtime.js supplies the first common resource manager: device lifecycle, protocol-adapter registration, digest-verified buffer upload, resource IDs, memory caps, texture/sampler/shader/layout/pipeline creation, command submission, and resource cleanup. It is a foundation, not yet the integrated LWeb application or all protocol adapters.
+The current root page performs one real WebGPU rendering operation when the browser exposes WebGPU:
+
+1. Requests a GPU adapter and a GPU device.
+2. Creates a WGSL vertex and fragment shader module.
+3. Checks shader compilation messages.
+4. Creates a render pipeline asynchronously (so pipeline validation failures reject).
+5. Acquires/configures a GPUCanvasContext.
+6. Encodes a render pass, draws three vertices, finishes a command buffer, and submits it to the device queue.
+
+That is genuine GPU execution. It is only a static gradient-triangle capability probe. It is **not** evidence that LWeb currently accelerates graph routing, content-addressed resolution, geographic queries, protocol parsing, or any other L-Web workload. The current page does not dispatch a compute shader.
+
+The shared manager in webgpu/lweb-gpu-runtime.js provides:
+- adapter/device initialization and explicit CPU-only fallback;
+- versioned CPU protocol-adapter registration and bounded decode/pack output;
+- SHA-256 verification before a byte buffer is uploaded;
+- resource IDs, logical memory accounting, and buffer/texture dimension checks;
+- shader, bind-group, layout, compute/render pipeline, query-set, and command-encoder creation;
+- asynchronous compute/render pipeline creation APIs;
+- command submission, resource destruction, and device-loss invalidation.
+
+Important limits:
+- The resource manager exposes compute-pipeline and command-encoder APIs, but the repository's page does not yet create or dispatch a compute pipeline.
+- CPU protocol validation remains authoritative. The GPU is not an identity, signature, authorization, or routing-policy authority.
+- Texture memory accounting is an estimate based on base-level dimensions and the supplied/known bytes-per-pixel value. It is not a measurement of driver-reserved physical VRAM.
+- Resource creation, pipeline compilation, queue submission, and actual execution still require browser/device conformance testing. A successful JavaScript call alone does not prove a shader produced the intended result.
+- On device loss, tracked handles are invalidated and the application must rebuild disposable GPU state from verified host-side records. Reinitialization deliberately discards old GPU resources.
+
+This is a real WebGPU foundation and a small real rendering probe, not yet a GPU-accelerated LWeb application or a production-ready compute runtime.
 
 ## Security and deployment
 
