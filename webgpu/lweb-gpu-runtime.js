@@ -24,6 +24,8 @@ export class LWebGPUContext {
     this.onStatus = onStatus;
     this.state = "uninitialized";
     this.adapter = null;
+    this.adapterInfo = null;
+    this.isFallbackAdapter = null;
     this.device = null;
     this.queue = null;
     this.resources = new Map();
@@ -86,7 +88,7 @@ export class LWebGPUContext {
     }
     this.state = "initializing";
     try {
-      const adapter = await gpu.requestAdapter();
+      const adapter = await gpu.requestAdapter({ powerPreference: "high-performance" });
       if (generation !== this._generation || this.state === "destroyed") return false;
       if (!adapter) {
         this.state = "cpu-only";
@@ -100,6 +102,14 @@ export class LWebGPUContext {
         return false;
       }
       this.adapter = adapter;
+      const info = adapter.info;
+      this.adapterInfo = info ? {
+        vendor: info.vendor || "",
+        architecture: info.architecture || "",
+        device: info.device || "",
+        description: info.description || ""
+      } : null;
+      this.isFallbackAdapter = typeof adapter.isFallbackAdapter === "boolean" ? adapter.isFallbackAdapter : null;
       this.device = device;
       this.queue = device.queue;
       this.state = "ready";
@@ -117,6 +127,8 @@ export class LWebGPUContext {
     } catch (error) {
       if (generation !== this._generation || this.state === "destroyed") throw error;
       this.adapter = null;
+      this.adapterInfo = null;
+      this.isFallbackAdapter = null;
       this.device = null;
       this.queue = null;
       this.state = "error";
@@ -323,6 +335,8 @@ export class LWebGPUContext {
     this.device = null;
     this.queue = null;
     this.adapter = null;
+    this.adapterInfo = null;
+    this.isFallbackAdapter = null;
     this.state = "uninitialized";
     return this.init();
   }
@@ -333,6 +347,8 @@ export class LWebGPUContext {
     return {
       state: this.state,
       features: this.device ? [...this.device.features] : [],
+      adapterInfo: this.adapterInfo,
+      isFallbackAdapter: this.isFallbackAdapter,
       registeredProtocolAdapters: [...this.protocolAdapters.keys()],
       resourceCounts: counts,
       allocatedBytes: this.allocatedBytes,
@@ -349,6 +365,8 @@ export class LWebGPUContext {
     this.device = null;
     this.queue = null;
     this.adapter = null;
+    this.adapterInfo = null;
+    this.isFallbackAdapter = null;
     this.protocolAdapters.clear();
     this.state = "destroyed";
   }
