@@ -143,14 +143,29 @@ export class LWebWorkerRegistry {
     if (!await this.verifyRecord(record)) throw new Error("Peer record signature is invalid");
     const db = await this.db();
     const tx = db.transaction("workers", "readwrite");
+    const done = transactionDone(tx);
     const store = tx.objectStore("workers");
-    const existing = await requestResult(store.get(record.workerId));
-    if (existing && record.sequence <= existing.sequence) {
-      tx.abort();
-      throw new Error("Replay or stale worker record");
+    const lookup = store.get(record.workerId);
+    const decision = new Promise((resolve, reject) => {
+      lookup.onsuccess = () => {
+        const existing = lookup.result;
+        if (existing && record.sequence <= existing.sequence) {
+          tx.abort();
+          reject(new Error("Replay or stale worker record"));
+          return;
+        }
+        store.put(record);
+        resolve();
+      };
+      lookup.onerror = () => reject(lookup.error || new Error("Unable to read existing worker record"));
+    });
+    try {
+      await decision;
+      await done;
+    } catch (error) {
+      await done.catch(() => {});
+      throw error;
     }
-    store.put(record);
-    await transactionDone(tx);
     return true;
   }
 
