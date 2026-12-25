@@ -14,72 +14,291 @@ export function estimateTextureBytes({width,height,layers=1,format="rgba8unorm",
  if(!Number.isSafeInteger(total))throw new RangeError("texture allocation estimate exceeds safe integer range");
  return total;
 }
-export class LWebGPUContext{
- constructor({maxBytes=128*1024*1024,onStatus=()=>{}}={}){this.maxBytes=maxBytes;this.onStatus=onStatus;this.state="uninitialized";this.adapter=null;this.device=null;this.queue=null;this.resources=new Map();this.protocolAdapters=new Map();this.allocatedBytes=0;}
- registerProtocolAdapter(adapter){
-  if(!adapter||typeof adapter.id!=="string"||!adapter.id||!Number.isInteger(adapter.version)||adapter.version<1)throw new TypeError("adapter requires a stable id and positive version");
-  for(const method of ["decode","validate","pack"])if(typeof adapter[method]!=="function")throw new TypeError("protocol adapter requires "+method+"()");
-  const key=adapter.id+"@"+adapter.version;if(this.protocolAdapters.has(key))throw new Error("Protocol adapter already registered: "+key);
-  this.protocolAdapters.set(key,Object.freeze({...adapter}));return key;
- }
- decodeAndPack(adapterKey,frameOrRecords){
-  const a=this.protocolAdapters.get(adapterKey);if(!a)throw new Error("Unknown protocol adapter: "+adapterKey);
-  const decoded=a.decode(frameOrRecords);const checked=a.validate(decoded);if(checked===false||checked==null)throw new Error("Protocol CPU validation rejected input");
-  const packed=a.pack(checked);if(!(packed instanceof Uint8Array))throw new TypeError("adapter pack() must return Uint8Array");
-  return packed;
- }
- async init(){
-  if(!navigator.gpu){this.state="cpu-only";this.onStatus("WebGPU unavailable; CPU adapters remain usable.");return false;}
-  this.adapter=await navigator.gpu.requestAdapter();if(!this.adapter){this.state="cpu-only";this.onStatus("No GPU adapter; CPU adapters remain usable.");return false;}
-  const requiredFeatures=this.adapter.features.has("timestamp-query")?["timestamp-query"]:[];
-  this.device=await this.adapter.requestDevice({requiredFeatures});this.queue=this.device.queue;this.state="ready";
-  this.device.lost.then(info=>{this.state="lost";this.onStatus("GPU device lost: "+info.message);});
-  this.onStatus("LWeb GPU device ready.");return true;
- }
- requireDevice(){if(!this.device||this.state!=="ready")throw new Error("LWeb GPU device is not ready; use the CPU path.");}
- assertIdAvailable(id){if(typeof id!=="string"||!id)throw new TypeError("resource id required");if(this.resources.has(id))throw new Error("GPU resource id already exists: "+id);}
- ensureBudget(sizeBytes){if(!Number.isFinite(sizeBytes)||sizeBytes<0||this.allocatedBytes+sizeBytes>this.maxBytes)throw new RangeError("LWeb GPU resource memory cap exceeded");}
- track(id,kind,resource,sizeBytes=0){
-  this.assertIdAvailable(id);
-  this.ensureBudget(sizeBytes);
-  this.resources.set(id,{kind,resource,sizeBytes});this.allocatedBytes+=sizeBytes;return resource;
- }
- createBuffer({id,size,usage,mappedAtCreation=false}){
-  this.requireDevice();this.assertIdAvailable(id);if(!Number.isInteger(size)||size<4||size%4)throw new RangeError("GPU buffer size must be a positive multiple of four");
-  this.ensureBudget(size);
-  return this.track(id,"buffer",this.device.createBuffer({size,usage,mappedAtCreation}),size);
- }
- async uploadVerifiedBytes({id,bytes,sha256,usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST}){
-  this.requireDevice();const data=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
-  if(!/^[0-9a-f]{64}$/i.test(sha256||""))throw new Error("Trusted SHA-256 digest required before GPU upload");
-  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",data)),hex=[...digest].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(hex.toLowerCase()!==sha256.toLowerCase())throw new Error("SHA-256 mismatch; GPU upload refused");
-  const padded=new Uint8Array(Math.max(4,Math.ceil(data.byteLength/4)*4));padded.set(data);
-  const buffer=this.createBuffer({id,size:padded.byteLength,usage});this.queue.writeBuffer(buffer,0,padded);
-  return{buffer,sha256:hex,byteLength:data.byteLength,verified:true};
- }
- createTexture({id,width,height,layers=1,format="rgba8unorm",bytesPerPixel=null,usage}){
-  this.requireDevice();this.assertIdAvailable(id);const estimate=estimateTextureBytes({width,height,layers,format,bytesPerPixel});this.ensureBudget(estimate);
-  return this.track(id,"texture",this.device.createTexture({size:{width,height,depthOrArrayLayers:layers},dimension:"2d",format,usage}),estimate);
- }
- createSampler({id,...descriptor}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"sampler",this.device.createSampler(descriptor),0);}
- createShaderModule({id,code}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"shader",this.device.createShaderModule({code}),0);}
- createBindGroupLayout({id,entries}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"bind-group-layout",this.device.createBindGroupLayout({entries}),0);}
- createPipelineLayout({id,bindGroupLayouts}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"pipeline-layout",this.device.createPipelineLayout({bindGroupLayouts}),0);}
- createBindGroup({id,layout,entries}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"bind-group",this.device.createBindGroup({layout,entries}),0);}
- createComputePipeline({id,layout,compute}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"compute-pipeline",this.device.createComputePipeline({layout,compute}),0);}
- createRenderPipeline({id,layout,vertex,fragment,primitive}){this.requireDevice();this.assertIdAvailable(id);return this.track(id,"render-pipeline",this.device.createRenderPipeline({layout,vertex,fragment,primitive}),0);}
- createQuerySet({id,type="timestamp",count=2}){this.requireDevice();this.assertIdAvailable(id);if(type==="timestamp"&&!this.device.features.has("timestamp-query"))throw new Error("timestamp-query is not supported by this GPU adapter");return this.track(id,"query-set",this.device.createQuerySet({type,count}),0);}
- createCommandEncoder(descriptor={}){this.requireDevice();return this.device.createCommandEncoder(descriptor);}
- submit(encoder){this.requireDevice();this.queue.submit([encoder.finish()]);}
- destroyResource(id){const entry=this.resources.get(id);if(!entry)return false;entry.resource.destroy?.();this.allocatedBytes-=entry.sizeBytes;this.resources.delete(id);return true;}
- async reinitialize(){
-  const previousDevice=this.device;
-  for(const id of [...this.resources.keys()])this.destroyResource(id);
-  previousDevice?.destroy();
-  this.device=null;this.queue=null;this.adapter=null;this.state="uninitialized";
-  return this.init();
- }
- report(){const counts={};for(const r of this.resources.values())counts[r.kind]=(counts[r.kind]||0)+1;return{state:this.state,features:this.device?[...this.device.features]:[],registeredProtocolAdapters:[...this.protocolAdapters.keys()],resourceCounts:counts,allocatedBytes:this.allocatedBytes,memoryCapBytes:this.maxBytes};}
- destroy(){for(const id of [...this.resources.keys()])this.destroyResource(id);this.device?.destroy();this.device=null;this.queue=null;this.state="destroyed";}
+export class LWebGPUContext {
+  constructor({ maxBytes = 128 * 1024 * 1024, maxProtocolFrameBytes = 16 * 1024 * 1024, onStatus = () => {} } = {}) {
+    if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError("maxBytes must be a positive safe integer");
+    if (!Number.isSafeInteger(maxProtocolFrameBytes) || maxProtocolFrameBytes < 1) throw new RangeError("maxProtocolFrameBytes must be a positive safe integer");
+    if (typeof onStatus !== "function") throw new TypeError("onStatus must be a function");
+    this.maxBytes = maxBytes;
+    this.maxProtocolFrameBytes = maxProtocolFrameBytes;
+    this.onStatus = onStatus;
+    this.state = "uninitialized";
+    this.adapter = null;
+    this.device = null;
+    this.queue = null;
+    this.resources = new Map();
+    this.protocolAdapters = new Map();
+    this.allocatedBytes = 0;
+    this._initPromise = null;
+  }
+
+  registerProtocolAdapter(adapter) {
+    if (!adapter || typeof adapter.id !== "string" || !adapter.id || adapter.id.length > 128 ||
+        !Number.isInteger(adapter.version) || adapter.version < 1 || adapter.version > 65535) {
+      throw new TypeError("adapter requires an ID (1-128 characters) and version (1-65535)");
+    }
+    for (const method of ["decode", "validate", "pack"]) {
+      if (typeof adapter[method] !== "function") throw new TypeError("protocol adapter requires " + method + "()");
+    }
+    const key = adapter.id + "@" + adapter.version;
+    if (this.protocolAdapters.has(key)) throw new Error("Protocol adapter already registered: " + key);
+    this.protocolAdapters.set(key, Object.freeze({ ...adapter }));
+    return key;
+  }
+
+  decodeAndPack(adapterKey, frameOrRecords) {
+    const adapter = this.protocolAdapters.get(adapterKey);
+    if (!adapter) throw new Error("Unknown protocol adapter: " + adapterKey);
+    if (frameOrRecords instanceof Uint8Array && frameOrRecords.byteLength > this.maxProtocolFrameBytes) {
+      throw new RangeError("Protocol frame exceeds configured size limit");
+    }
+    const decoded = adapter.decode(frameOrRecords);
+    const checked = adapter.validate(decoded);
+    if (checked === false || checked === null || checked === undefined) {
+      throw new Error("Protocol CPU validation rejected input");
+    }
+    const packed = adapter.pack(checked);
+    if (!(packed instanceof Uint8Array)) throw new TypeError("adapter pack() must return Uint8Array");
+    if (packed.byteLength > this.maxProtocolFrameBytes) throw new RangeError("Packed protocol data exceeds configured size limit");
+    return packed.slice();
+  }
+
+  async init() {
+    if (this.state === "destroyed") throw new Error("A destroyed LWebGPUContext cannot be reinitialized");
+    if (this.state === "ready") return true;
+    if (this._initPromise) return this._initPromise;
+    this._initPromise = this._initialize();
+    try {
+      return await this._initPromise;
+    } finally {
+      this._initPromise = null;
+    }
+  }
+
+  async _initialize() {
+    const gpu = globalThis.navigator?.gpu;
+    if (!gpu) {
+      this.state = "cpu-only";
+      this.onStatus("WebGPU unavailable; CPU adapters remain usable.");
+      return false;
+    }
+    this.state = "initializing";
+    try {
+      const adapter = await gpu.requestAdapter();
+      if (!adapter) {
+        this.state = "cpu-only";
+        this.onStatus("No WebGPU adapter was available; CPU adapters remain usable.");
+        return false;
+      }
+      const requiredFeatures = adapter.features?.has("timestamp-query") ? ["timestamp-query"] : [];
+      const device = await adapter.requestDevice({ requiredFeatures });
+      this.adapter = adapter;
+      this.device = device;
+      this.queue = device.queue;
+      this.state = "ready";
+      device.lost.then(info => {
+        if (this.device !== device) return;
+        this.resources.clear();
+        this.allocatedBytes = 0;
+        this.device = null;
+        this.queue = null;
+        this.state = "lost";
+        this.onStatus("GPU device lost (" + (info.reason || "unknown") + "): " + (info.message || "no details supplied"));
+      });
+      this.onStatus("LWeb GPU device ready.");
+      return true;
+    } catch (error) {
+      this.adapter = null;
+      this.device = null;
+      this.queue = null;
+      this.state = "error";
+      this.onStatus("WebGPU initialization failed: " + (error?.message || String(error)));
+      throw error;
+    }
+  }
+
+  requireDevice() {
+    if (!this.device || this.state !== "ready") throw new Error("LWeb GPU device is not ready; use the CPU path.");
+  }
+
+  assertIdAvailable(id) {
+    if (typeof id !== "string" || !id || id.length > 256) throw new TypeError("resource id must be a non-empty string of at most 256 characters");
+    if (this.resources.has(id)) throw new Error("GPU resource id already exists: " + id);
+  }
+
+  ensureBudget(sizeBytes) {
+    if (!Number.isSafeInteger(sizeBytes) || sizeBytes < 0 ||
+        sizeBytes > this.maxBytes - this.allocatedBytes) {
+      throw new RangeError("LWeb GPU resource memory cap exceeded");
+    }
+  }
+
+  track(id, kind, resource, sizeBytes = 0) {
+    this.assertIdAvailable(id);
+    this.ensureBudget(sizeBytes);
+    this.resources.set(id, { kind, resource, sizeBytes });
+    this.allocatedBytes += sizeBytes;
+    return resource;
+  }
+
+  createBuffer({ id, size, usage, mappedAtCreation = false }) {
+    this.requireDevice();
+    this.assertIdAvailable(id);
+    if (!Number.isSafeInteger(size) || size < 4 || size % 4) {
+      throw new RangeError("GPU buffer size must be a positive multiple of four");
+    }
+    if (!Number.isInteger(usage) || usage <= 0) throw new TypeError("GPU buffer usage flags are required");
+    if (typeof mappedAtCreation !== "boolean") throw new TypeError("mappedAtCreation must be boolean");
+    if (size > this.device.limits.maxBufferSize) throw new RangeError("GPU buffer exceeds device maxBufferSize");
+    this.ensureBudget(size);
+    const resource = this.device.createBuffer({ size, usage, mappedAtCreation });
+    return this.track(id, "buffer", resource, size);
+  }
+
+  async uploadVerifiedBytes({ id, bytes, sha256, usage }) {
+    this.requireDevice();
+    this.assertIdAvailable(id);
+    let source;
+    if (bytes instanceof ArrayBuffer) source = new Uint8Array(bytes);
+    else if (ArrayBuffer.isView(bytes)) source = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    else throw new TypeError("bytes must be an ArrayBuffer or ArrayBuffer view");
+    const data = source.slice();
+    if (!/^[0-9a-f]{64}$/i.test(sha256 || "")) throw new Error("Trusted SHA-256 digest required before GPU upload");
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle) throw new Error("Web Crypto SHA-256 is unavailable; GPU upload refused");
+    const digest = new Uint8Array(await subtle.digest("SHA-256", data));
+    const hex = [...digest].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    if (hex.toLowerCase() !== sha256.toLowerCase()) throw new Error("SHA-256 mismatch; GPU upload refused");
+    this.requireDevice();
+    const padded = new Uint8Array(Math.max(4, Math.ceil(data.byteLength / 4) * 4));
+    padded.set(data);
+    const bufferUsage = usage ?? (globalThis.GPUBufferUsage?.STORAGE | globalThis.GPUBufferUsage?.COPY_DST);
+    if (!Number.isInteger(bufferUsage) || bufferUsage <= 0) throw new Error("WebGPU buffer usage constants are unavailable or invalid");
+    const buffer = this.createBuffer({ id, size: padded.byteLength, usage: bufferUsage });
+    try {
+      this.queue.writeBuffer(buffer, 0, padded);
+    } catch (error) {
+      this.destroyResource(id);
+      throw error;
+    }
+    return { buffer, sha256: hex, byteLength: data.byteLength, verified: true };
+  }
+
+  createTexture({ id, width, height, layers = 1, format = "rgba8unorm", bytesPerPixel = null, usage }) {
+    this.requireDevice();
+    this.assertIdAvailable(id);
+    if (!Number.isInteger(usage) || usage <= 0) throw new TypeError("GPU texture usage flags are required");
+    const estimate = estimateTextureBytes({ width, height, layers, format, bytesPerPixel });
+    if (width > this.device.limits.maxTextureDimension2D || height > this.device.limits.maxTextureDimension2D ||
+        layers > this.device.limits.maxTextureArrayLayers) {
+      throw new RangeError("GPU texture dimensions exceed device limits");
+    }
+    this.ensureBudget(estimate);
+    const resource = this.device.createTexture({
+      size: { width, height, depthOrArrayLayers: layers },
+      dimension: "2d",
+      format,
+      usage
+    });
+    return this.track(id, "texture", resource, estimate);
+  }
+
+  createSampler({ id, ...descriptor }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    return this.track(id, "sampler", this.device.createSampler(descriptor), 0);
+  }
+  createShaderModule({ id, code }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (typeof code !== "string" || code.length === 0) throw new TypeError("WGSL shader code must be a non-empty string");
+    return this.track(id, "shader", this.device.createShaderModule({ code }), 0);
+  }
+  createBindGroupLayout({ id, entries }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (!Array.isArray(entries)) throw new TypeError("bind group layout entries must be an array");
+    return this.track(id, "bind-group-layout", this.device.createBindGroupLayout({ entries }), 0);
+  }
+  createPipelineLayout({ id, bindGroupLayouts }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (!Array.isArray(bindGroupLayouts)) throw new TypeError("bindGroupLayouts must be an array");
+    return this.track(id, "pipeline-layout", this.device.createPipelineLayout({ bindGroupLayouts }), 0);
+  }
+  createBindGroup({ id, layout, entries }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (!Array.isArray(entries)) throw new TypeError("bind group entries must be an array");
+    return this.track(id, "bind-group", this.device.createBindGroup({ layout, entries }), 0);
+  }
+  createComputePipeline({ id, layout, compute }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    return this.track(id, "compute-pipeline", this.device.createComputePipeline({ layout, compute }), 0);
+  }
+  createRenderPipeline({ id, layout, vertex, fragment, primitive }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    return this.track(id, "render-pipeline", this.device.createRenderPipeline({ layout, vertex, fragment, primitive }), 0);
+  }
+  createQuerySet({ id, type = "timestamp", count = 2 }) {
+    this.requireDevice(); this.assertIdAvailable(id);
+    if (!["timestamp", "occlusion"].includes(type)) throw new TypeError("query set type must be timestamp or occlusion");
+    if (!Number.isInteger(count) || count < 1) throw new RangeError("query set count must be a positive integer");
+    if (type === "timestamp" && !this.device.features.has("timestamp-query")) {
+      throw new Error("timestamp-query is not supported by this GPU adapter");
+    }
+    return this.track(id, "query-set", this.device.createQuerySet({ type, count }), 0);
+  }
+
+  createCommandEncoder(descriptor = {}) {
+    this.requireDevice();
+    return this.device.createCommandEncoder(descriptor);
+  }
+
+  submit(encoder) {
+    this.requireDevice();
+    if (!encoder || typeof encoder.finish !== "function") throw new TypeError("a valid GPUCommandEncoder is required");
+    this.queue.submit([encoder.finish()]);
+  }
+
+  destroyResource(id) {
+    const entry = this.resources.get(id);
+    if (!entry) return false;
+    entry.resource.destroy?.();
+    this.allocatedBytes -= entry.sizeBytes;
+    this.resources.delete(id);
+    return true;
+  }
+
+  async reinitialize() {
+    if (this.state === "destroyed") throw new Error("A destroyed LWebGPUContext cannot be reinitialized");
+    if (this._initPromise) throw new Error("Cannot reinitialize while GPU initialization is in progress");
+    for (const id of [...this.resources.keys()]) this.destroyResource(id);
+    this.device?.destroy();
+    this.device = null;
+    this.queue = null;
+    this.adapter = null;
+    this.state = "uninitialized";
+    return this.init();
+  }
+
+  report() {
+    const counts = {};
+    for (const resource of this.resources.values()) counts[resource.kind] = (counts[resource.kind] || 0) + 1;
+    return {
+      state: this.state,
+      features: this.device ? [...this.device.features] : [],
+      registeredProtocolAdapters: [...this.protocolAdapters.keys()],
+      resourceCounts: counts,
+      allocatedBytes: this.allocatedBytes,
+      memoryCapBytes: this.maxBytes,
+      protocolFrameLimitBytes: this.maxProtocolFrameBytes
+    };
+  }
+
+  destroy() {
+    if (this.state === "destroyed") return;
+    for (const id of [...this.resources.keys()]) this.destroyResource(id);
+    this.device?.destroy();
+    this.device = null;
+    this.queue = null;
+    this.adapter = null;
+    this.protocolAdapters.clear();
+    this.state = "destroyed";
+  }
 }
