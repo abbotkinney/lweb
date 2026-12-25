@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check browser module syntax
+        run: node --check webgpu/lweb-gpu-shell.js
       - name: Check runtime module syntax
         run: node --check webgpu/lweb-gpu-runtime.js
       - name: Run CPU-side resource/adapter tests
