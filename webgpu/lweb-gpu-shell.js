@@ -28,6 +28,8 @@ async function start(){
  status.textContent="WebGPU draw submitted successfully (static rendering probe only; no L-Web workload is accelerated yet).";
 }
 start().catch(e=>{
- report.textContent=JSON.stringify(runtime.report(),null,2);
+ const failureReport=runtime.report();
+ runtime.destroy();
+ report.textContent=JSON.stringify(failureReport,null,2);
  showFallback("WebGPU render probe failed; CPU fallback active. "+(e?.message||String(e)));
 });
