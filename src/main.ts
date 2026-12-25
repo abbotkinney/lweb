@@ -117,7 +117,7 @@ async function refreshNetwork() {
   renderTopology(topology);
   const caveats = [...discovery.partialReasons, ...topology.partialReasons];
   notice.textContent = caveats.length
-    ? "Connected. Partial data: " + [...new Set(caveats)].join("; ")
+    ? "Gateway responded with partial data: " + [...new Set(caveats)].join("; ")
     : "Gateway responded to discovery and topology requests. Results are supplied by the live service.";
 }
 async function connect() {
@@ -159,7 +159,7 @@ async function connect() {
     connected = false;
     setStatus("Connection failed", "error");
     notice.textContent = friendlyError(error);
-    showMessage(peersView, "No peer data received.");
+    showMessage(peersView, "No topology node data received.");
     showMessage(topologyView, "No topology data received.");
   } finally {
     connecting = false;
