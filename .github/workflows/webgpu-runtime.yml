@@ -21,6 +21,7 @@ jobs:
           node --check webgpu/lweb-gpu-runtime.js
           node --check webgpu/lweb-gpu-compute.js
           node --check webgpu/lweb-gpu-worker.js
+          node --check webgpu/lweb-control-panel.js
           node --check registry/lweb-worker-registry.js
           node --check registry/lweb-worker-peer.js
           node --check registry/lweb-worker-hub.js
