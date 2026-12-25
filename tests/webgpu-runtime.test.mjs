@@ -26,3 +26,30 @@ test("texture memory estimates follow common WebGPU formats",()=>{
  assert.equal(estimateTextureBytes({width:16,height:8,format:"custom",bytesPerPixel:3}),384);
  assert.throws(()=>estimateTextureBytes({width:16,height:8,format:"unknown"}),/explicit bytesPerPixel/);
 });
+
+
+test("runtime rejects invalid budgets instead of accepting unusable limits",()=>{
+ assert.throws(()=>new LWebGPUContext({maxBytes:0}),/maxBytes/);
+ assert.throws(()=>new LWebGPUContext({maxBytes:Number.MAX_SAFE_INTEGER+1}),/maxBytes/);
+ assert.throws(()=>new LWebGPUContext({maxProtocolFrameBytes:-1}),/maxProtocolFrameBytes/);
+ assert.throws(()=>new LWebGPUContext({onStatus:null}),/onStatus/);
+});
+
+test("protocol packing returns an owned copy and enforces frame bounds",()=>{
+ const runtime=new LWebGPUContext({maxProtocolFrameBytes:13});
+ runtime.registerProtocolAdapter({id:"copy",version:1,decode:x=>x,validate:x=>x,pack:x=>x});
+ const source=new Uint8Array(13);
+ const packed=runtime.decodeAndPack("copy@1",source);
+ source[0]=99;
+ assert.equal(packed[0],0);
+ assert.throws(()=>runtime.decodeAndPack("copy@1",new Uint8Array(14)),/size limit/);
+ const tooLarge=new LWebGPUContext({maxProtocolFrameBytes:12});
+ tooLarge.registerProtocolAdapter({id:"oversize",version:1,decode:x=>x,validate:x=>x,pack:x=>new Uint8Array(13)});
+ assert.throws(()=>tooLarge.decodeAndPack("oversize@1",new Uint8Array(1)),/size limit/);
+});
+
+test("texture byte estimates reject unsafe integer dimensions and overflow",()=>{
+ assert.throws(()=>estimateTextureBytes({width:Number.MAX_SAFE_INTEGER,height:2}),/safe integer/);
+ assert.throws(()=>estimateTextureBytes({width:1.5,height:2}),/dimensions/);
+ assert.throws(()=>estimateTextureBytes({width:1,height:2,layers:0}),/dimensions/);
+});
