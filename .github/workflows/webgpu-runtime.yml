@@ -16,7 +16,10 @@ jobs:
           node-version: "22"
       - name: Check browser module syntax
         run: node --check webgpu/lweb-gpu-shell.js
-      - name: Check runtime module syntax
-        run: node --check webgpu/lweb-gpu-runtime.js
-      - name: Run CPU-side resource/adapter tests
-        run: node --test tests/webgpu-runtime.test.mjs
+      - name: Check runtime and worker module syntax
+        run: |
+          node --check webgpu/lweb-gpu-runtime.js
+          node --check webgpu/lweb-gpu-compute.js
+          node --check webgpu/lweb-gpu-worker.js
+      - name: Run CPU-side runtime and GPU worker contract tests
+        run: node --test tests/webgpu-runtime.test.mjs tests/lweb-gpu-compute.test.mjs
