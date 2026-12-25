@@ -30,6 +30,7 @@ export class LWebGPUContext {
     this.protocolAdapters = new Map();
     this.allocatedBytes = 0;
     this._initPromise = null;
+    this._generation = 0;
   }
 
   registerProtocolAdapter(adapter) {
@@ -67,7 +68,8 @@ export class LWebGPUContext {
     if (this.state === "destroyed") throw new Error("A destroyed LWebGPUContext cannot be reinitialized");
     if (this.state === "ready") return true;
     if (this._initPromise) return this._initPromise;
-    this._initPromise = this._initialize();
+    const generation = ++this._generation;
+    this._initPromise = this._initialize(generation);
     try {
       return await this._initPromise;
     } finally {
@@ -75,7 +77,7 @@ export class LWebGPUContext {
     }
   }
 
-  async _initialize() {
+  async _initialize(generation) {
     const gpu = globalThis.navigator?.gpu;
     if (!gpu) {
       this.state = "cpu-only";
@@ -85,6 +87,7 @@ export class LWebGPUContext {
     this.state = "initializing";
     try {
       const adapter = await gpu.requestAdapter();
+      if (generation !== this._generation || this.state === "destroyed") return false;
       if (!adapter) {
         this.state = "cpu-only";
         this.onStatus("No WebGPU adapter was available; CPU adapters remain usable.");
@@ -92,12 +95,16 @@ export class LWebGPUContext {
       }
       const requiredFeatures = adapter.features?.has("timestamp-query") ? ["timestamp-query"] : [];
       const device = await adapter.requestDevice({ requiredFeatures });
+      if (generation !== this._generation || this.state === "destroyed") {
+        device.destroy();
+        return false;
+      }
       this.adapter = adapter;
       this.device = device;
       this.queue = device.queue;
       this.state = "ready";
       device.lost.then(info => {
-        if (this.device !== device) return;
+        if (this.device !== device || generation !== this._generation) return;
         this.resources.clear();
         this.allocatedBytes = 0;
         this.device = null;
@@ -108,6 +115,7 @@ export class LWebGPUContext {
       this.onStatus("LWeb GPU device ready.");
       return true;
     } catch (error) {
+      if (generation !== this._generation || this.state === "destroyed") throw error;
       this.adapter = null;
       this.device = null;
       this.queue = null;
@@ -268,6 +276,7 @@ export class LWebGPUContext {
   async reinitialize() {
     if (this.state === "destroyed") throw new Error("A destroyed LWebGPUContext cannot be reinitialized");
     if (this._initPromise) throw new Error("Cannot reinitialize while GPU initialization is in progress");
+    ++this._generation;
     for (const id of [...this.resources.keys()]) this.destroyResource(id);
     this.device?.destroy();
     this.device = null;
@@ -293,6 +302,7 @@ export class LWebGPUContext {
 
   destroy() {
     if (this.state === "destroyed") return;
+    ++this._generation;
     for (const id of [...this.resources.keys()]) this.destroyResource(id);
     this.device?.destroy();
     this.device = null;
