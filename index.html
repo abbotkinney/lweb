@@ -1,3 +1,34 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1117"><title>LWeb · GPU runtime shell</title>
-<style>body{margin:0;background:#0d1117;color:#dce8e8;font:15px system-ui;padding:22px}main{max-width:920px;margin:auto}a{color:#75d6c2}.panel{padding:18px;background:#161f26;border:1px solid #344b56;border-radius:14px;margin:14px 0}canvas{display:block;width:100%;height:260px;background:#080d13;border:1px solid #344b56;border-radius:9px}[hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091218;padding:12px;border-radius:8px;color:#a9e7d2}.muted{color:#9aadb4}</style></head><body><main><h1>LWeb · lightweight GPU runtime</h1><p class="muted">Central resource/device shell · protocol adapters remain separate · GPU is optional</p><section class="panel"><p id="status">Initializing LWeb resource manager…</p><canvas id="surface" width="900" height="260"></canvas><canvas id="fallback" width="900" height="260" hidden aria-label="CPU fallback rendering surface"></canvas><h3>Runtime object inventory</h3><pre id="report">Waiting…</pre></section><section class="panel"><h3>Architecture</h3><p><a href="./docs/WEBGPU-ARCHITECTURE.md">WebGPU architecture and object inventory</a></p><p><a href="./docs/WEBGPU-OBJECT-MAP.md">Repository integration map and remaining work</a></p><p><a href="./webgpu/SCENE-ABI-V1.md">Shared point/edge scene ABI v1</a></p></section><p class="muted">Security boundary: this shell does not enroll peers, authenticate identities, or connect to RP13, RP-13E, VCF, R-LINK, or a gateway. Those adapters must validate on the CPU before any GPU upload.</p></main>
-<script type="module" src="./webgpu/lweb-gpu-shell.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1117"><title>L-Web Control Panel</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d1117;color:#dce8e8;font:15px system-ui;padding:22px}
+main{max-width:1120px;margin:auto}h1{margin-bottom:4px}.muted{color:#9aadb4}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.panel{padding:18px;background:#161f26;border:1px solid #344b56;border-radius:14px;margin:14px 0}
+button,input{font:inherit;border-radius:8px;padding:10px;border:1px solid #45606a;background:#0b151c;color:#dce8e8}
+button{cursor:pointer;background:#17463f}button:disabled{opacity:.45;cursor:not-allowed}input{width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.status{padding:8px 10px;background:#0b151c;border-radius:8px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091218;padding:12px;border-radius:8px;color:#a9e7d2;max-height:320px;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #344b56;vertical-align:top}
+.small{font-size:13px}.good{color:#75d6c2}.warn{color:#ffd18b}
+</style></head>
+<body><main>
+<h1>L-Web Control Panel</h1><p class="muted">Worker registry · peer connectivity · GPU execution · local job visibility</p>
+<section class="panel"><h2>Network status</h2><div id="notice" class="status">Starting control panel…</div>
+<div class="actions"><button id="initialize">Initialize local worker</button><button id="publish" disabled>Publish worker record</button></div>
+</section>
+<div class="grid">
+<section class="panel"><h2>Peer connection</h2><p class="muted small">Connect to an optional WebSocket relay or a reachable peer endpoint. Use WSS in deployed environments.</p>
+<label for="endpoint">WebSocket endpoint</label><input id="endpoint" placeholder="wss://your-relay.example/ws" autocomplete="url">
+<div class="actions"><button id="connect" disabled>Connect</button><button id="disconnect" disabled>Disconnect</button></div><p id="peer-state" class="status">Not connected</p></section>
+<section class="panel"><h2>Local GPU worker</h2><p id="gpu-state" class="status">Not initialized</p>
+<div class="actions"><button id="run-job" disabled>Run verified compute job</button></div><p class="muted small">Runs a bounded affine transform in the local browser worker. GPU results are cross-checked against a CPU reference. CPU fallback is labeled separately.</p></section>
+</div>
+<section class="panel"><h2>Known workers</h2><p class="muted small">Signed, unexpired worker advertisements stored in this browser's local IndexedDB registry.</p><div id="workers">No worker records yet.</div></section>
+<section class="panel"><h2>Job history</h2><div id="jobs">No jobs submitted yet.</div></section>
+<section class="panel"><h2>Diagnostics</h2><pre id="diagnostics">No diagnostics yet.</pre></section>
+<section class="panel"><h2>Architecture and documentation</h2><p><a href="./docs/WORKER-REGISTRY-V1.md">Worker registry and peer protocol</a> · <a href="./docs/GPU-WORKERS-V1.md">GPU worker contract</a> · <a href="./docs/WEBGPU-OBJECT-MAP.md">GPU integration map</a></p>
+<p class="muted small">This panel currently connects registry peers and runs local GPU jobs. It does not yet assign jobs to remote workers. A connected relay forwards records; it is not the owner of registry state.</p></section>
+</main><script type="module" src="./webgpu/lweb-control-panel.js"></script></body></html>
