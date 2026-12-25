@@ -19,7 +19,7 @@ const refreshButton = byId<HTMLButtonElement>("refresh");
 const peersView = byId<HTMLDivElement>("peers");
 const topologyView = byId<HTMLDivElement>("topology");
 const eventsView = byId<HTMLDivElement>("events");
-const peerCount = byId<HTMLSpanElement>("peer-count");
+const peerCount = byId<HTMLSpanElement>("node-count");
 const linkCount = byId<HTMLSpanElement>("link-count");
 const eventStatus = byId<HTMLSpanElement>("event-status");
 
@@ -118,7 +118,7 @@ async function refreshNetwork() {
   const caveats = [...discovery.partialReasons, ...topology.partialReasons];
   notice.textContent = caveats.length
     ? "Connected. Partial data: " + [...new Set(caveats)].join("; ")
-    : "Connected to the configured gateway. Results are supplied by the live service.";
+    : "Gateway responded to discovery and topology requests. Results are supplied by the live service.";
 }
 async function connect() {
   if (connecting || connected) return;
@@ -136,7 +136,7 @@ async function connect() {
     await refreshNetwork();
     connected = true;
     refreshButton.disabled = false;
-    setStatus("Gateway connected", "online");
+    setStatus("Gateway responding", "online");
     if (websocketUrl && eventNamespace && eventName) {
       subscription = await graph.subscribe(
         { topic: { namespace: eventNamespace, name: eventName }, history: "AVAILABLE" },
