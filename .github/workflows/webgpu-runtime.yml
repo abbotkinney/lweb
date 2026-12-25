@@ -21,5 +21,8 @@ jobs:
           node --check webgpu/lweb-gpu-runtime.js
           node --check webgpu/lweb-gpu-compute.js
           node --check webgpu/lweb-gpu-worker.js
-      - name: Run CPU-side runtime and GPU worker contract tests
-        run: node --test tests/webgpu-runtime.test.mjs tests/lweb-gpu-compute.test.mjs
+          node --check registry/lweb-worker-registry.js
+          node --check registry/lweb-worker-peer.js
+          node --check registry/lweb-worker-hub.js
+      - name: Run CPU-side runtime, GPU worker, and registry protocol tests
+        run: node --test tests/*.test.mjs
