@@ -1,3 +1,4 @@
+import "./style.css";
 import { LWebGraph, LWebGraphError, type GraphNode, type TopologySnapshot } from "../vendor/lweb-graph/index";
 
 const httpUrl = import.meta.env.VITE_LWEB_GRAPH_HTTP_URL?.trim();
@@ -121,9 +122,9 @@ async function refreshNetwork() {
 }
 async function connect() {
   if (connecting || connected) return;
-  if (!httpUrl || !websocketUrl) {
+  if (!httpUrl) {
     setStatus("Backend not configured", "offline");
-    notice.textContent = "Set VITE_LWEB_GRAPH_HTTP_URL and VITE_LWEB_GRAPH_WEBSOCKET_URL to the real authenticated gateway endpoints. No simulated peers are shown.";
+    notice.textContent = "Set VITE_LWEB_GRAPH_HTTP_URL to the real GraphQL HTTP gateway. A WebSocket endpoint is additionally required for live subscriptions. No simulated peers are shown.";
     return;
   }
   connecting = true;
@@ -136,7 +137,7 @@ async function connect() {
     connected = true;
     refreshButton.disabled = false;
     setStatus("Gateway connected", "online");
-    if (eventNamespace && eventName) {
+    if (websocketUrl && eventNamespace && eventName) {
       subscription = await graph.subscribe(
         { topic: { namespace: eventNamespace, name: eventName }, history: "AVAILABLE" },
         renderEvent,
@@ -147,8 +148,8 @@ async function connect() {
       );
       eventStatus.textContent = "Subscribing";
     } else {
-      eventStatus.textContent = "Topic not configured";
-      showMessage(eventsView, "Configure VITE_LWEB_GRAPH_EVENTS_NAMESPACE and VITE_LWEB_GRAPH_EVENTS_NAME to subscribe to a real event topic.");
+      eventStatus.textContent = "Subscription not configured";
+      showMessage(eventsView, websocketUrl ? "Configure VITE_LWEB_GRAPH_EVENTS_NAMESPACE and VITE_LWEB_GRAPH_EVENTS_NAME to subscribe to a real event topic." : "Configure VITE_LWEB_GRAPH_WEBSOCKET_URL and a real event topic to enable live subscriptions.");
     }
   } catch (error) {
     await subscription?.close().catch(() => undefined);
@@ -182,9 +183,9 @@ window.addEventListener("pagehide", () => {
   void graph?.close();
 });
 
-if (!httpUrl || !websocketUrl) {
+if (!httpUrl) {
   setStatus("Backend not configured", "offline");
 } else {
-  setStatus("Gateway configured · not connected", "offline");
-  notice.textContent = "Gateway endpoints are configured. Connect to request real peer discovery and topology.";
+  setStatus("HTTP gateway configured · not connected", "offline");
+  notice.textContent = "The HTTP endpoint is configured. Connect to request real peer discovery and topology.";
 }
