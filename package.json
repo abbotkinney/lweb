@@ -6,7 +6,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs"
+    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "graphql": "^16.10.0",
