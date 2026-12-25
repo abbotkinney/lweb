@@ -14,7 +14,7 @@ LWeb is the web-facing runtime and presentation shell for the RP13, RP-13E, VCF/
 - [Shared GPU resource manager](webgpu/lweb-gpu-runtime.js)
 - [LWeb shell](index.html)
 
-The resource manager provides device lifecycle, protocol-adapter registration, digest-verified uploads, bounded resource allocation, buffers, textures, samplers, shader modules, bind groups/layouts, pipelines, command submission, query-set creation, and cleanup.
+The resource manager provides device lifecycle, CPU protocol-adapter registration, SHA-256-verified uploads, bounded resource accounting, buffers, textures, samplers, shader modules, bind groups/layouts, compute/render pipeline creation, command submission, query-set creation, device-loss handling, and cleanup. The root page currently submits one real GPU render pass for a static gradient probe only; it does not yet accelerate an L-Web compute workload. See [the exact WebGPU scope](docs/WEBGPU-ARCHITECTURE.md#current-lweb-implementation--verified-scope).
 
 ## Scope boundary
 
