@@ -1,6 +1,6 @@
 import {createHash,createPrivateKey,createPublicKey,sign as cryptoSign,verify as cryptoVerify} from 'node:crypto';
 import {encodeCanonical,decodeStrict} from './cbor.js';
-const BODY_DOMAIN=Buffer.from('L-WEB-EVENT-BODY-V1\\0','ascii'),ID_DOMAIN=Buffer.from('L-WEB-EVENT-ID-V1\\0','ascii');
+const BODY_DOMAIN=Buffer.from('L-WEB-EVENT-BODY-V1\0','ascii'),ID_DOMAIN=Buffer.from('L-WEB-EVENT-ID-V1\0','ascii');
 const PRIV=Buffer.from('302e020100300506032b657004220420','hex'),PUB=Buffer.from('302a300506032b6570032100','hex');
 const isBytes=(v,n)=>v instanceof Uint8Array&&v.length===n;
 export function encodeEventBody(b){
