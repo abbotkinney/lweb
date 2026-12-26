@@ -7,7 +7,7 @@ export function encodeEventBody(b){
  if(!b||b.version!==1||typeof b.event_type!=='string'||!/^[a-z][a-z0-9_.-]{0,95}$/.test(b.event_type))throw new TypeError('Invalid event version or event_type');
  if(!isBytes(b.writer_id,32))throw new TypeError('writer_id must be exactly 32 bytes');
  if(!Number.isSafeInteger(b.sequence)||b.sequence<1)throw new TypeError('sequence must be a positive safe integer');
- if(typeof b.payload_schema!=='string'||!/^[a-z][a-z0-9_.-]{0,127}\\/[1-9][0-9]*$/.test(b.payload_schema))throw new TypeError('Invalid payload_schema');
+ if(typeof b.payload_schema!=='string'||!/^[a-z][a-z0-9_.-]{0,127}\/[1-9][0-9]*$/.test(b.payload_schema))throw new TypeError('Invalid payload_schema');
  if(!(b.payload instanceof Uint8Array)||b.payload.length>16*1024*1024)throw new TypeError('payload must be bytes no larger than 16 MiB');
  if(!Number.isSafeInteger(b.created_at_ms)||b.created_at_ms<0)throw new TypeError('created_at_ms must be a non-negative safe integer');
  return encodeCanonical({0:1,1:b.event_type,2:b.writer_id,3:b.sequence,4:b.payload_schema,5:b.payload,6:b.created_at_ms});
