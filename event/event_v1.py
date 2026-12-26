@@ -2,7 +2,7 @@
 import hashlib,re
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,Ed25519PublicKey
 from cryptography.hazmat.primitives import serialization
-BODY_DOMAIN=b'L-WEB-EVENT-BODY-V1\\0'; ID_DOMAIN=b'L-WEB-EVENT-ID-V1\\0'
+BODY_DOMAIN=b'L-WEB-EVENT-BODY-V1\0'; ID_DOMAIN=b'L-WEB-EVENT-ID-V1\0'
 def _head(m,n):
  if not isinstance(n,int) or isinstance(n,bool) or n<0 or n>0xffffffffffffffff: raise ValueError('CBOR integer/length out of range')
  if n<24:return bytes([(m<<5)|n])
