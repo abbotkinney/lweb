@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs tests/lweb-gpu-compute.test.mjs"
+    "test:webgpu-runtime": "node --test tests/webgpu-runtime.test.mjs tests/lweb-gpu-compute.test.mjs",
+    "test:event-v1": "node --test tests/event-v1.test.mjs"
   }
 }
