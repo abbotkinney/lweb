@@ -1,4 +1,4 @@
-name: LWeb GPU runtime contract tests
+name: LWeb GPU runtime and event contract tests
 
 on:
   push:
@@ -14,9 +14,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Check browser module syntax
         run: node --check webgpu/lweb-gpu-shell.js
-      - name: Check runtime and worker module syntax
+      - name: Check runtime, registry, and event modules
         run: |
           node --check webgpu/lweb-gpu-runtime.js
           node --check webgpu/lweb-gpu-compute.js
@@ -25,5 +28,11 @@ jobs:
           node --check registry/lweb-worker-registry.js
           node --check registry/lweb-worker-peer.js
           node --check registry/lweb-worker-hub.js
-      - name: Run CPU-side runtime, GPU worker, and registry protocol tests
+          node --check event/cbor.js
+          node --check event/event-v1.js
+      - name: Run JavaScript contract tests
         run: node --test tests/*.test.mjs
+      - name: Install pinned Python test dependency
+        run: python -m pip install -r requirements-test.txt
+      - name: Run independent Python event-format tests
+        run: PYTHONPATH=event python -m unittest discover -s tests -p 'test_*.py' -v
